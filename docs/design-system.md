@@ -27,3 +27,9 @@ A failed or unsupported WebGL context shows the CSS 3D illustration, and the ill
 ## Known verification limits
 
 The optional graphics packages are installed, and the enhanced integration passes full TypeScript checks and the production build. The automated UI suite uses the local renderer; additional integration tests exercise actual R3F reconciliation, Three.js objects, camera projection math, and Motion, while substituting GPU drawing. The sandbox still blocks local listening sockets and Chrome startup, so a real desktop/mobile browser pass, both renderers, live OS preference changes, and actual GPU performance remain part of the browser checklist.
+
+## Algorithm playground
+
+All eight algorithms use the same renderer contract. Amber indicates comparisons, violet a pivot, mint a settled position or match, and dimmed bars a value outside the working range. Value/index chips remain readable independently of 3D overlap, and the merge buffer is a separate labeled region. Controls use shared semantic colors in both themes.
+
+Stable IDs preserve visual identity for duplicate values. Smooth swaps interpolate existing bars through shallow arcs; the camera orbits the fixed array and zooms independently. Animation duration scales with playback speed. A seek timeline and a 2D/3D toggle operate on the same immutable frame. The full geometry envelope is fitted at default zoom for 3–24 bars, while intentional zoom can magnify details. Label textures are generated locally and disposed with their bars.

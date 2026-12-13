@@ -110,6 +110,7 @@ it("accepts the maximum array size and gives its chart room to scroll", () => {
       <App />
     </MemoryRouter>,
   );
+  fireEvent.click(screen.getByRole("button", { name: "2D" }));
   const input = Array.from({ length: 24 }, (_, i) => 100 - i).join(", ");
   fireEvent.change(screen.getByLabelText(/Your array/), {
     target: { value: input },
@@ -136,6 +137,7 @@ it("rejects non-decimal array values and keeps the current trace", () => {
       <App />
     </MemoryRouter>,
   );
+  fireEvent.click(screen.getByRole("button", { name: "2D" }));
   for (const value of [
     "1, 0x10, 3",
     "1, 1e2, 3",

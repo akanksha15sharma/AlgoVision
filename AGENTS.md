@@ -16,7 +16,7 @@ These instructions apply to this repository and its descendants. All inherited w
 ## Project boundaries
 
 - Keep AlgoVision a standalone frontend project. Do not add Sites hosting configuration or platform dependencies.
-- Preserve the five algorithm visualizations, input validation, playback controls, library filtering, learning progress, and interview guide.
+- Preserve all eight algorithm visualizations, input validation, playback controls, library filtering, learning progress, and interview guide.
 - Respect OS reduced-motion preferences and the effects toggle. Keep both themes and mobile navigation usable.
 - Keep algorithm execution independent of visual rendering. Unavailable optional graphics packages must not break the core learning tools.
 - Report browser/WebGL verification limits honestly. Passing jsdom tests does not constitute real-browser verification.

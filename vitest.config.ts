@@ -17,6 +17,10 @@ export default defineConfig({
             ).pathname,
           }
         : {}),
+      "@playground-renderer": new URL(
+        "./src/features/visuals/fallback/PlaygroundRenderer.tsx",
+        import.meta.url,
+      ).pathname,
       "@motion-runtime": new URL(
         "./src/features/visuals/fallback/motion.tsx",
         import.meta.url,

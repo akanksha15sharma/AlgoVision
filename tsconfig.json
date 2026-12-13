@@ -14,7 +14,10 @@
     "paths": {
       "@/*": ["./src/*"],
       "@motion-runtime": ["./src/features/visuals/fallback/motion.tsx"],
-      "@scene-renderer": ["./src/features/visuals/fallback/AlgorithmScene.tsx"]
+      "@scene-renderer": ["./src/features/visuals/fallback/AlgorithmScene.tsx"],
+      "@playground-renderer": [
+        "./src/features/visuals/fallback/PlaygroundScene.tsx"
+      ]
     }
   },
   "include": ["src", "vite.config.ts"],

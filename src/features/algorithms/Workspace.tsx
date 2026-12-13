@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useSearchParams } from "react-router";
 import {
   Activity,
@@ -20,10 +20,13 @@ import { Button } from "../../components/ui/button";
 import { algorithms, code, generateFrames, type Algorithm } from "./engine";
 import { usePreferences } from "../../stores/preferences";
 import { usePlayback } from "./usePlayback";
-import { ArrayChart } from "../../components/ArrayChart";
+import { ArrayChart, MergeBuffer } from "../../components/ArrayChart";
+import { AlgorithmView3D } from "../visuals/AlgorithmView3D";
+import { definitions } from "./catalog";
 const initial = [64, 34, 25, 12, 82, 47, 58, 19, 73, 42, 91, 31];
 export default function Workspace() {
   const [params, setParams] = useSearchParams();
+  const [view, setView] = useState<"2d" | "3d">("3d");
   const selected = params.get("algorithm");
   const algorithm: Algorithm = algorithms.includes(selected as Algorithm)
     ? (selected as Algorithm)
@@ -34,15 +37,21 @@ export default function Workspace() {
       key={algorithm}
       algorithm={algorithm}
       setAlgorithm={setAlgorithm}
+      view={view}
+      setView={setView}
     />
   );
 }
 function AlgorithmWorkspace({
   algorithm,
   setAlgorithm,
+  view,
+  setView,
 }: {
   algorithm: Algorithm;
   setAlgorithm: (value: Algorithm) => void;
+  view: "2d" | "3d";
+  setView: (view: "2d" | "3d") => void;
 }) {
   const [values, setValues] = useState(initial);
   const [input, setInput] = useState(initial.join(", "));
@@ -63,6 +72,24 @@ function AlgorithmWorkspace({
   );
   const { step, playing, setStep, setPlaying } = usePlayback(frames, speed);
   const frame = frames[step];
+  const definition = definitions[algorithm];
+  const codeRef = useRef<HTMLPreElement>(null);
+  useEffect(() => {
+    const panel = codeRef.current,
+      line = panel?.querySelector<HTMLElement>(".active-line");
+    if (!panel || !line) return;
+    const row = line.getBoundingClientRect(),
+      box = panel.getBoundingClientRect();
+    if (row.top < box.top || row.bottom > box.bottom)
+      panel.scrollTop += row.top - box.top - panel.clientHeight / 2;
+  }, [frame.line]);
+  useEffect(() => {
+    const pause = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, [setPlaying]);
   useEffect(() => {
     if (step === frames.length - 1 && step > 0) {
       setPlaying(false);
@@ -121,7 +148,24 @@ function AlgorithmWorkspace({
               <BarChart3 size={18} />
             </div>
             <h2>Algorithm visualizer</h2>
-            <span className="small-tag">LIVE PREVIEW</span>
+            <div
+              className="view-switch"
+              role="group"
+              aria-label="Visualization mode"
+            >
+              <button
+                aria-pressed={view === "2d"}
+                onClick={() => setView("2d")}
+              >
+                2D
+              </button>
+              <button
+                aria-pressed={view === "3d"}
+                onClick={() => setView("3d")}
+              >
+                3D
+              </button>
+            </div>
           </div>
           <div className="settings-row">
             <label>
@@ -159,9 +203,37 @@ function AlgorithmWorkspace({
                 <i className="green" />
                 Sorted / found
               </span>
+              <span>
+                <i className="violet" />
+                Pivot
+              </span>
+              <span>
+                <i className="dim" />
+                Outside range
+              </span>
             </div>
           </div>
-          <ArrayChart frame={frame} />
+          {view === "3d" ? (
+            <AlgorithmView3D frame={frame} speed={speed} />
+          ) : (
+            <ArrayChart frame={frame} />
+          )}
+          <MergeBuffer frame={frame} />
+          <div className="trace-context">
+            <span className={`operation-badge ${frame.operation}`}>
+              {frame.operation.replace("-", " ")}
+            </span>
+            {frame.range && (
+              <span>
+                Range {frame.range[0]}–{frame.range[1]}
+              </span>
+            )}
+            {frame.pivot !== undefined && (
+              <span>
+                Pivot: {frame.values[frame.pivot]} at {frame.pivot}
+              </span>
+            )}
+          </div>
           <div className="step-message" aria-live="polite">
             <Lightbulb size={16} />
             <span>{frame.message}</span>
@@ -225,6 +297,25 @@ function AlgorithmWorkspace({
               <b>{speed}×</b>
             </label>
           </div>
+          <label className="execution-timeline">
+            Execution step
+            <input
+              aria-label="Execution step"
+              disabled={targetError}
+              type="range"
+              min="0"
+              max={frames.length - 1}
+              value={step}
+              step="1"
+              onChange={(e) => {
+                setPlaying(false);
+                setStep(Number(e.target.value));
+              }}
+            />
+            <output>
+              {step}/{frames.length - 1}
+            </output>
+          </label>
           <div className="input-section">
             <label htmlFor="array">
               Your array <span>Make it your own</span>
@@ -291,12 +382,30 @@ function AlgorithmWorkspace({
               100.
             </small>
           </div>
-          <div className="stats">
+          <div className="stats stats-four">
             <div>
-              Comparisons<strong>{frame.comparisons}</strong>
+              Comparisons
+              <strong>
+                <output aria-label="Comparison count" aria-live="off">
+                  {frame.comparisons}
+                </output>
+              </strong>
             </div>
             <div>
-              Swaps<strong>{frame.swaps}</strong>
+              Swaps
+              <strong>
+                <output aria-label="Swap count" aria-live="off">
+                  {frame.swaps}
+                </output>
+              </strong>
+            </div>
+            <div>
+              Value writes
+              <strong>
+                <output aria-label="Value write count" aria-live="off">
+                  {frame.writes}
+                </output>
+              </strong>
             </div>
             <div>
               Array size
@@ -323,9 +432,13 @@ function AlgorithmWorkspace({
               </span>
               <span className="code-dots">● ● ●</span>
             </div>
-            <pre>
+            <pre ref={codeRef}>
               {code[algorithm].map((line, i) => (
-                <div key={i} className={frame.line === i ? "active-line" : ""}>
+                <div
+                  key={i}
+                  aria-current={frame.line === i ? "step" : undefined}
+                  className={frame.line === i ? "active-line" : ""}
+                >
                   <span>{i + 1}</span>
                   <code>{line}</code>
                 </div>
@@ -340,30 +453,34 @@ function AlgorithmWorkspace({
               <Activity size={18} />
               <h2>Complexity at a glance</h2>
             </div>
-            <div className="complexity-cells">
+            <div className="complexity-cells complexity-full">
               <div>
-                <span>Time complexity</span>
-                <strong>
-                  {algorithm === "Binary Search"
-                    ? "O(log n)"
-                    : algorithm === "Linear Search"
-                      ? "O(n)"
-                      : "O(n²)"}
-                </strong>
-                <small>Worst case</small>
+                <span>Best time</span>
+                <strong>{definition.best}</strong>
               </div>
               <div>
-                <span>Space complexity</span>
-                <strong>O(1)</strong>
-                <small>Algorithm auxiliary space</small>
+                <span>Average time</span>
+                <strong>{definition.average}</strong>
+              </div>
+              <div>
+                <span>Worst time</span>
+                <strong>{definition.worst}</strong>
+              </div>
+              <div>
+                <span>Auxiliary space</span>
+                <strong>{definition.space}</strong>
               </div>
             </div>
             <p>
               <Lightbulb size={16} />
-              {algorithm.includes("Search")
-                ? "Search traces show how each candidate is evaluated."
-                : "Simple to understand. A great place to start your sorting journey."}
+              {definition.note}
             </p>
+            <div className="counter-note">
+              Comparisons count value-pair inspections (one midpoint probe in
+              Binary Search). Value writes include main-array assignments and
+              Merge Sort buffer writes. A swap writes two values. Trace storage
+              is additional visualization memory.
+            </div>
           </section>
         </aside>
       </div>
@@ -393,31 +510,17 @@ function AlgorithmWorkspace({
             </h3>
             <p>
               {tab === "Overview"
-                ? algorithm === "Bubble Sort"
-                  ? "Bubble Sort repeatedly compares neighboring elements and swaps them if they’re in the wrong order. With each pass, the largest unsorted element “bubbles up” to its correct position."
-                  : algorithm === "Selection Sort"
-                    ? "Selection Sort finds the smallest remaining element and places it at the beginning of the unsorted region."
-                    : algorithm === "Insertion Sort"
-                      ? "Insertion Sort grows a sorted prefix, moving each new element left until it reaches the right position."
-                      : algorithm === "Binary Search"
-                        ? "Binary Search halves a sorted search interval after every comparison. This workspace sorts your input before searching."
-                        : "Linear Search checks each element in order until the target is found or the array ends."
+                ? definition.idea
                 : tab === "How it works"
-                  ? "Choose an algorithm and apply an array. Press Play or move one step at a time. Yellow bars identify the current comparison; green bars indicate settled positions or the found target."
-                  : "Start with the invariant, walk through a small example, then explain worst-case time and auxiliary space. Discuss duplicates, empty inputs, and when a different algorithm would be a better choice."}
+                  ? "Apply your array, then play or step through it. Switch between 2D and 3D without losing your place. Amber bars are being compared, violet marks a pivot, green indicates a settled value or match, and dimmed bars are outside the working range. Merge Sort builds its buffer separately before copying back."
+                  : `Explain the invariant, dry-run an example, and compare ${definition.best} best-case time with ${definition.worst} worst-case time. ${definition.note}`}
             </p>
           </div>
           <div className="takeaway">
             <div>
               <Sparkles size={16} /> THE KEY IDEA
             </div>
-            <p>
-              {algorithm === "Binary Search"
-                ? "Discard half the candidates each time."
-                : algorithm === "Linear Search"
-                  ? "Check every candidate until you find a match."
-                  : "Small, local decisions build a fully sorted array."}
-            </p>
+            <p>{definition.keyIdea}</p>
           </div>
         </div>
       </section>

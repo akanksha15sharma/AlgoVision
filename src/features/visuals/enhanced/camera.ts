@@ -15,9 +15,19 @@ for (let i = 0; i <= 20; i++)
 
 /** Fit a perspective frustum in both axes, including tall portrait viewports. */
 export function fitSculptureCamera(camera: PerspectiveCamera, aspect: number) {
-  const bounds = SCULPTURE_BOUNDS;
+  fitPerspectiveBounds(camera, aspect, SCULPTURE_BOUNDS);
+}
+export function fitPerspectiveBounds(
+  camera: PerspectiveCamera,
+  aspect: number,
+  bounds: Box3,
+  zoom = 1,
+  viewDirection?: Vector3,
+) {
   const center = bounds.getCenter(new Vector3());
-  const direction = new Vector3(5.5, 5.2, 7.5).normalize();
+  const direction = (viewDirection ?? new Vector3(5.5, 5.2, 7.5))
+    .clone()
+    .normalize();
   camera.aspect = Math.max(aspect, 0.1);
   camera.position.copy(center).add(direction);
   camera.lookAt(center);
@@ -37,7 +47,9 @@ export function fitSculptureCamera(camera: PerspectiveCamera, aspect: number) {
           (Math.abs(local.y) * 1.14) / tangentY + local.z,
         );
       }
-  camera.position.copy(center).addScaledVector(direction, distance);
+  camera.position
+    .copy(center)
+    .addScaledVector(direction, distance / Math.max(0.4, zoom));
   camera.near = 0.1;
   camera.far = distance + bounds.getSize(new Vector3()).length() * 2;
   camera.lookAt(center);

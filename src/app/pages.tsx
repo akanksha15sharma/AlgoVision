@@ -11,38 +11,17 @@ import {
   Search,
   Target,
 } from "lucide-react";
-import { algorithms, type Algorithm } from "../features/algorithms/engine";
+import {
+  algorithms,
+  sortAlgorithms,
+  searchAlgorithms,
+} from "../features/algorithms/engine";
+import { definitions } from "../features/algorithms/catalog";
 import { usePreferences } from "../stores/preferences";
 import { AlgorithmArt } from "../components/illustrations/AlgorithmArt";
 import { Reveal } from "../components/motion/Reveal";
 import { Button } from "../components/ui/button";
-const notes: Record<Algorithm, { idea: string; time: string; tag: string }> = {
-  "Bubble Sort": {
-    idea: "Compare neighbors. Swap when needed. Watch the largest values find their place.",
-    time: "O(n²)",
-    tag: "A great first step",
-  },
-  "Selection Sort": {
-    idea: "Find the smallest. Put it first. Repeat until everything falls into place.",
-    time: "O(n²)",
-    tag: "Find the pattern",
-  },
-  "Insertion Sort": {
-    idea: "Build a sorted sequence, one thoughtfully placed element at a time.",
-    time: "O(n²)",
-    tag: "Build your intuition",
-  },
-  "Linear Search": {
-    idea: "Sometimes the clearest path is checking each possibility, one by one.",
-    time: "O(n)",
-    tag: "Start with the basics",
-  },
-  "Binary Search": {
-    idea: "A sorted array. A middle point. Half as many possibilities after every step.",
-    time: "O(log n)",
-    tag: "Think a little smarter",
-  },
-};
+const notes = definitions;
 export function Library() {
   const [query, setQuery] = useState("");
   const [params, setParams] = useSearchParams();
@@ -68,7 +47,7 @@ export function Library() {
             <br />
             <span>A lot of understanding.</span>
           </h1>
-          <p>Five ideas worth getting to know. Pick one and make it yours.</p>
+          <p>Eight ideas worth getting to know. Pick one and make it yours.</p>
         </Reveal>
         <span className="page-icon">
           <Layers size={32} />
@@ -92,7 +71,13 @@ export function Library() {
                 : c === "sorting"
                   ? "Sorting"
                   : "Searching"}
-              <span>{c === "all" ? 5 : c === "sorting" ? 3 : 2}</span>
+              <span>
+                {c === "all"
+                  ? algorithms.length
+                  : c === "sorting"
+                    ? sortAlgorithms.length
+                    : searchAlgorithms.length}
+              </span>
             </button>
           ))}
         </div>
@@ -137,9 +122,9 @@ export function Library() {
                 <div className="card-meta">
                   <span>
                     <Code2 size={14} />
-                    {notes[a].time} time
+                    {notes[a].worst} worst time
                   </span>
-                  <span>O(1) space</span>
+                  <span>{notes[a].space} space</span>
                 </div>
                 <span className="text-link">
                   Explore the idea <Play size={14} />
@@ -211,7 +196,7 @@ export function Roadmap() {
           <p>
             {completed.length === 0
               ? "Your first aha moment is a click away."
-              : completed.length === 5
+              : completed.length === algorithms.length
                 ? "You’ve explored every idea in this collection. Revisit one and notice something new."
                 : "Look at you, connecting the dots. Keep that curiosity going."}
           </p>

@@ -28,11 +28,20 @@ Check the printed URL in Chrome and Firefox. Repeat the main flows against `npm 
 
 ## Learning functionality
 
-1. Open all five algorithms from library cards, the dropdown, and direct links. Test browser back/forward and legacy `/#/?algorithm=Bubble%20Sort` links.
-2. Apply `3, 2, 1`. Step forward/backward, play, pause, change speed, reset, and replay. Each sorting algorithm must finish with `1, 2, 3`.
+1. Open all eight algorithms from library cards, the dropdown, and direct links. Test browser back/forward and legacy `/#/?algorithm=Bubble%20Sort` links.
+2. Apply `3, 2, 1`. Step forward/backward, play, pause, change speed, reset, and replay. All six sorting algorithms must finish with `1, 2, 3`.
 3. Search `[42, 3, 9]` for `42`, then `99`. Verify found/missing messages. Binary Search sorts input before searching.
 4. Clear the target; enter `0`, `101`, and a decimal. Verify feedback and disabled playback until a valid target is entered.
 5. Test malformed arrays, range limits, 2 and 25 elements. Invalid input must preserve the trace. Apply 24 values and verify horizontal chart scrolling without page overflow.
 6. Randomize; switch contextual tabs; filter/search the library; verify its empty state; visit the guide and an unknown route.
 7. Finish an algorithm and reload Learning path. Progress must persist without duplicate counts.
 8. Inspect console/network activity. Runtime traffic should remain local, including after installing enhanced packages; no CDN resources are needed.
+
+## Eight-algorithm playground
+
+- Test Bubble, Selection, Insertion, Merge, Quick, and Heap Sort, Linear Search, and Binary Search in both 2D and 3D.
+- Switch views while paused and playing; verify that the step, code, counters, values, and explanation are preserved. Seek forward/backward, replay, and change playback speed.
+- Use duplicates to verify that individual bars move rather than merely changing height. During Merge Sort, inspect the auxiliary buffer and copy-back stage; ensure no main-array values disappear.
+- Check Quick Sort's pivot coloring and settled partitions, Heap Sort's child/parent comparisons and extraction, and Binary Search's excluded regions and sorted-input preparation.
+- Rotate through a full orbit, zoom in/out, and reset the camera without changing the execution step. Test 24-element arrays on narrow screens.
+- Verify 3D numeric labels in both themes, pointer hover highlights, reduced-motion immediate updates, and that unsupported WebGL still provides the dimensional fallback and 2D view.

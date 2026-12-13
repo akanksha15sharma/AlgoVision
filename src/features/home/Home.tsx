@@ -137,7 +137,7 @@ export default function Home() {
             >
               <div className="topic-top">
                 <span className="category-label">ORDER FROM CHAOS</span>
-                <span className="topic-count">03 algorithms</span>
+                <span className="topic-count">06 algorithms</span>
               </div>
               <AlgorithmArt kind="sorting" />
               <div className="topic-copy">

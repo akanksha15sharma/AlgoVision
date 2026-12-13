@@ -8,7 +8,7 @@ The sandbox denies Vite's `127.0.0.1:5173` listening socket (`EPERM`) and Chrome
 
 ## Verification layers
 
-- Existing correctness and UI tests cover the five algorithms, validation, search outcomes, forward/reverse stepping, playback, reset, randomization, category search, routing, themes, reduced motion, FAQ, and mobile navigation.
+- Existing correctness and UI tests cover all eight algorithms, validation, search outcomes, forward/reverse stepping, playback, reset, randomization, category search, routing, themes, reduced motion, FAQ, and mobile navigation.
 - The enhanced integration suite uses actual R3F reconciliation and Three.js objects. A substitute draw surface avoids needing a GPU. Tests inspect live mesh heights, positions, material colors, yaw interpolation, and immediate reduced-motion updates.
 - The camera test projects the sculpture's actual world-space bounds through the fitted perspective camera. It checks portrait and desktop aspect ratios and the minimum, midpoint, and maximum allowed rotation for clipping.
 - Context-loss tests check event handling and listener removal. Separate DOM lifecycle tests check safe fallback, one-time capability probing, offscreen remounting, and initially hidden pages.
@@ -27,7 +27,7 @@ The sandbox denies Vite's `127.0.0.1:5173` listening socket (`EPERM`) and Chrome
 
 ## Commands
 
-The final automated run passed 33 tests, application/test/enhanced integration type checks, and the enhanced production build.
+The latest full run passed 82 tests across eight suites, application/test/enhanced integration type checks, and the enhanced production build. The seeded trace-invariant test has an explicit 15-second budget to accommodate its assertion volume under parallel CI load.
 
 ```sh
 npm test
@@ -41,3 +41,11 @@ See browser-checklist.md for the remaining real-browser checks. The large Three.
 ## GitHub delivery
 
 The completed redesign is committed locally. The configured upstream is `origin/main`, targeting `github.com/akanksha15sharma/AlgoVision`. The normal SSH push failed because the client rejected `/etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf` ownership/permissions. An explicit HTTPS push to the same repository failed because `github.com` could not be resolved in this sandbox. No system SSH configuration or saved remote was changed. Remote publication remains unverified and must not be claimed until a push succeeds.
+
+## Eight-algorithm expansion
+
+The engine suite tests all six sorts against sorted numeric reference output over edge cases and seeded random inputs. It verifies input preservation, stable item identity, per-frame permutation invariants, settled positions, monotonic counters, exact small-input operation counts, stable-sort tie ordering, merge-buffer independence, executable displayed code, and search hits/misses.
+
+The UI suite exercises all eight algorithms with custom data, synchronized code/counters, seeking, progress, reset, and both views. It checks Merge Sort buffer display, category counts, camera controls, and continued playback across view changes.
+
+Actual R3F tests keep references to Three.js bar objects across frames to check that IDs move to new slots without changing value heights. They check curved interpolation before settling, reduced-motion snapping, final material colors, auxiliary-buffer lifecycle, camera framing for 3/12/24 bars in portrait and landscape, and actual camera position changes for orbit/zoom. GPU draw calls are substituted; real pixel/shader verification remains pending the browser checklist.

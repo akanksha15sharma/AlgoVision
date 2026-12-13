@@ -1,6 +1,6 @@
 # AlgoVision
 
-A standalone DSA learning studio built with React, TypeScript, Vite, Tailwind CSS, owned shadcn-style primitives, React Router, and Zustand. The redesigned experience includes an editorial landing page, dimensional algorithm illustrations, an interactive sorting demo, themed learning tools, and device-local progress.
+A standalone DSA learning studio built with React, TypeScript, Vite, Tailwind CSS, owned shadcn-style primitives, React Router, and Zustand. The redesigned experience includes an editorial landing page, dimensional algorithm illustrations, an interactive sorting demo, themed learning tools, and device-local progress. Every algorithm has a synchronized 2D/3D playground.
 
 ## Run locally
 
@@ -19,6 +19,20 @@ npm run preview
 ```
 
 No account, backend, platform SDK, external models, remote textures, or runtime CDN is required. The core learning tools work without WebGL.
+
+## Algorithms and controls
+
+The library includes **Bubble, Selection, Insertion, Merge, Quick, and Heap Sort**, plus **Linear and Binary Search**. Each has:
+
+- A 2D/3D toggle that preserves the current execution frame and playback.
+- Animated identity-preserving 3D bars, smooth swap paths, glowing comparison/pivot/settled states, and readable value/index labels.
+- Pointer and keyboard camera rotation, zoom, and camera reset.
+- Play/pause, forward/reverse stepping, speed control, seek timeline, replay, and reset.
+- Custom arrays and randomization: 3–24 integers from 1 to 100. Searches include a validated target field.
+- Synchronized executable JavaScript excerpts, explanations, comparison/swap/value-write counts, working ranges, and complexity analysis.
+- Merge Sort's auxiliary buffer and copy-back stages; Quick Sort pivot partitions; Heap Sort's heap-build and extraction stages.
+
+See [algorithm variants, counters, and complexity](docs/algorithms.md).
 
 ## Enhanced 3D and motion
 
@@ -43,7 +57,7 @@ The normal build prints which renderer is available. Enhanced code is additional
 
 - `src/app`: shared navigation, footer, routing, library, learning path, and interview studio.
 - `src/features/home`: detailed landing page and interaction tests.
-- `src/features/algorithms`: pure algorithm engine, immutable execution frames, workspace, playback hook, and tests.
+- `src/features/algorithms`: typed algorithm catalog/code, pure execution engine, identity-preserving immutable frames, workspace, playback hook, and tests.
 - `src/features/visuals`: renderer contract, interactive demonstration, WebGL error boundary, and enhanced/offline renderer implementations.
 - `src/components`: reusable array chart, isometric SVG illustrations, scroll reveals, and UI primitives.
 - `src/lib/appearance.tsx`: light/dark/system preference, effects toggle, OS motion preference, and appearance persistence.
@@ -72,7 +86,7 @@ Navigation includes a mobile menu, skip link, visible focus states, accessible t
 
 ## Verification
 
-Automated engine, playback, DOM interaction, theme, reduced-motion, and navigation tests are provided. When the optional packages are installed, integration tests reconcile the real R3F/Three.js scene and run the real Motion React renderer. Only GPU drawing is substituted; tests check material colors, height interpolation, rotation, portrait/desktop frustums, context loss, and listener cleanup. `npm run typecheck` checks application and test TypeScript; `npm run build` produces `dist/`.
+Automated engine, playback, DOM interaction, theme, reduced-motion, and navigation tests are provided. When the optional packages are installed, integration tests reconcile the real R3F/Three.js scene and run the real Motion React renderer. Only GPU drawing is substituted; tests check material colors, identity-preserving swap interpolation, buffer rendering, camera orbit/zoom, portrait/desktop frustums for 3–24 values, context loss, and listener cleanup. `npm run typecheck` checks application and test TypeScript; `npm run build` produces `dist/`.
 
 Real-browser verification is unavailable in this sandbox: local server listening sockets and Chrome startup operations were denied. jsdom tests do not verify actual layout or WebGL. See [the browser checklist](docs/browser-checklist.md) for desktop, mobile, theme, motion, and WebGL checks.
 
