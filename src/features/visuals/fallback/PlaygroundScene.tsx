@@ -27,14 +27,14 @@ export default function PlaygroundScene({
     return () => window.removeEventListener("resize", update);
   }, []);
   const worldWidth = frame.values.length * 46 + 60,
-    scale = Math.min(1, (Math.max(width, 100) - 40) / worldWidth) * zoom;
+    scale = Math.min(1.6, (Math.max(width, 100) - 40) / worldWidth) * zoom;
   const bar = (value: number, id: number, index: number, buffer = false) => (
     <div
       key={`${buffer ? "buffer" : "main"}-${id}`}
       className={`fallback-bar ${buffer ? "buffer-bar" : barState(frame, index)}`}
       style={
         {
-          height: 16 + value * 1.65,
+          height: 16 + value * 1.9,
           transform: `translate3d(${30 + index * 46}px,0,${buffer ? 65 : 0}px)`,
           transitionDuration: reduceMotion ? "0s" : `${duration}s`,
         } as CSSProperties

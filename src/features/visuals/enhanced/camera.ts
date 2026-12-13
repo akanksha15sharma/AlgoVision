@@ -14,8 +14,12 @@ for (let i = 0; i <= 20; i++)
   );
 
 /** Fit a perspective frustum in both axes, including tall portrait viewports. */
-export function fitSculptureCamera(camera: PerspectiveCamera, aspect: number) {
-  fitPerspectiveBounds(camera, aspect, SCULPTURE_BOUNDS);
+export function fitSculptureCamera(
+  camera: PerspectiveCamera,
+  aspect: number,
+  bounds = SCULPTURE_BOUNDS,
+) {
+  fitPerspectiveBounds(camera, aspect, bounds, 1, new Vector3(3.6, 3.4, 8));
 }
 export function fitPerspectiveBounds(
   camera: PerspectiveCamera,
@@ -43,8 +47,8 @@ export function fitPerspectiveBounds(
           .applyQuaternion(inverseRotation);
         distance = Math.max(
           distance,
-          (Math.abs(local.x) * 1.14) / tangentX + local.z,
-          (Math.abs(local.y) * 1.14) / tangentY + local.z,
+          (Math.abs(local.x) * 1.07) / tangentX + local.z,
+          (Math.abs(local.y) * 1.07) / tangentY + local.z,
         );
       }
   camera.position

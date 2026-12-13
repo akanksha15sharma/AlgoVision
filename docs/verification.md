@@ -27,7 +27,7 @@ The sandbox denies Vite's `127.0.0.1:5173` listening socket (`EPERM`) and Chrome
 
 ## Commands
 
-The latest full run passed 82 tests across eight suites, application/test/enhanced integration type checks, and the enhanced production build. The seeded trace-invariant test has an explicit 15-second budget to accommodate its assertion volume under parallel CI load.
+The latest full run passed 89 tests across ten suites, application/test/enhanced integration type checks, and the enhanced production build. The seeded trace-invariant test has an explicit 15-second budget to accommodate its assertion volume under parallel CI load.
 
 ```sh
 npm test
@@ -49,3 +49,9 @@ The engine suite tests all six sorts against sorted numeric reference output ove
 The UI suite exercises all eight algorithms with custom data, synchronized code/counters, seeking, progress, reset, and both views. It checks Merge Sort buffer display, category counts, camera controls, and continued playback across view changes.
 
 Actual R3F tests keep references to Three.js bar objects across frames to check that IDs move to new slots without changing value heights. They check curved interpolation before settling, reduced-motion snapping, final material colors, auxiliary-buffer lifecycle, camera framing for 3/12/24 bars in portrait and landscape, and actual camera position changes for orbit/zoom. GPU draw calls are substituted; real pixel/shader verification remains pending the browser checklist.
+
+## Immersive UI refinement
+
+The landing page and playground share larger identity-preserving bars, physical clearcoat materials, soft local glow textures, high-contrast billboard labels, and a three-light studio rig with one bounded soft-shadow map. Tighter camera bounds replace the oversized playground envelope. Playback controls now precede the scene in a prominent responsive dock, and the workspace is wider.
+
+New tests compare actual projected camera coverage with the previous envelope, inspect the lighting and materials, verify generated label texture colors and resolution, and exercise pointer-frame coalescing, cleanup, hidden-page pausing, and reduced-motion behavior for the decorative background. These checks validate scene structure and behavior, not rendered pixels.

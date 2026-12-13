@@ -20,6 +20,7 @@ import {
 import { Button } from "../../components/ui/button";
 import { Reveal } from "../../components/motion/Reveal";
 import { AlgorithmArt } from "../../components/illustrations/AlgorithmArt";
+import { InteractiveBackdrop } from "../../components/visual/InteractiveBackdrop";
 import { ScenePreview } from "../visuals/ScenePreview";
 const questions = [
   [
@@ -43,6 +44,7 @@ export default function Home() {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <div className="home-page">
+      <InteractiveBackdrop />
       <section className="hero section-width">
         <div className="hero-copy">
           <Reveal>
@@ -143,8 +145,9 @@ export default function Home() {
               <div className="topic-copy">
                 <h3>Sorting, without the confusion.</h3>
                 <p>
-                  Watch order emerge, one comparison at a time. Bubble,
-                  Selection, and Insertion Sort.
+                  Watch order emerge, one comparison at a time. Explore all six
+                  sorting algorithms, from Bubble to Merge, Quick, and Heap
+                  Sort.
                 </p>
                 <span className="text-link">
                   Explore sorting <Layers size={16} />

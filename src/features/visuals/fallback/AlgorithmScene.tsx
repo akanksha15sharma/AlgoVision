@@ -27,9 +27,9 @@ export default function AlgorithmScene({
               style={
                 {
                   left: `${14 + i * 11.5}%`,
-                  height: 66 + v * 1.25,
+                  height: 66 + v * 1.55,
                   transform: `translateZ(${18 + i * 2}px) rotateX(-90deg)`,
-                  "--column-height": `${66 + v * 1.25}px`,
+                  "--column-height": `${66 + v * 1.55}px`,
                 } as React.CSSProperties
               }
             >

@@ -9,9 +9,19 @@ import { generateFrames } from "../../algorithms/engine";
 import type { SceneProps } from "../types";
 extend({
   Group: THREE.Group,
+  PlaneGeometry: THREE.PlaneGeometry,
+  MeshBasicMaterial: THREE.MeshBasicMaterial,
+  Sprite: THREE.Sprite,
+  SpriteMaterial: THREE.SpriteMaterial,
   Mesh: THREE.Mesh,
   BoxGeometry: THREE.BoxGeometry,
   MeshStandardMaterial: THREE.MeshStandardMaterial,
+  MeshPhysicalMaterial: THREE.MeshPhysicalMaterial,
+  SphereGeometry: THREE.SphereGeometry,
+  AmbientLight: THREE.AmbientLight,
+  HemisphereLight: THREE.HemisphereLight,
+  DirectionalLight: THREE.DirectionalLight,
+  SpotLight: THREE.SpotLight,
   GridHelper: THREE.GridHelper,
   TorusGeometry: THREE.TorusGeometry,
   IcosahedronGeometry: THREE.IcosahedronGeometry,
@@ -58,30 +68,33 @@ async function scene() {
     group: store.getState().scene.children[0] as THREE.Group,
   };
 }
-it("reconciles real Three meshes and updates their heights and comparison colors", async () => {
+it("moves real hero bars without changing value identity and gives them lit physical materials", async () => {
   const { root, group, store } = await scene();
-  const columns = group.children
-    .filter(
-      (o) => o instanceof THREE.Mesh && o.geometry instanceof THREE.BoxGeometry,
-    )
-    .slice(1) as THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>[];
-  expect(columns).toHaveLength(6);
-  expect(columns[0].scale.y).toBeCloseTo(0.35 + 64 / 34);
+  const bars = frames[0].ids.map((id) => group.getObjectByName(`item-${id}`)!);
+  expect(bars).toHaveLength(6);
+  const first = bars[0].children[0] as THREE.Mesh<
+      THREE.BoxGeometry,
+      THREE.MeshPhysicalMaterial
+    >,
+    height = first.scale.y;
+  expect(first.material.clearcoat).toBeGreaterThan(0.5);
+  expect(first.castShadow).toBe(true);
   const comparison = frames.find((f) => f.active.length === 2)!;
   await act(async () => {
     root.render(<Sculpture {...props} frame={comparison} />);
   });
-  expect(columns[0].material.color.getHexString()).toBe(
+  expect(first.material.color.getHexString()).toBe(
     new THREE.Color("#ffcc8a").getHexString(),
   );
-  const swapped = frames.find((f) => f.swaps === 1)!;
+  const swap = frames.find((f) => f.swaps === 1)!,
+    slots = bars.map((bar) => bar.position.x);
   await act(async () => {
-    root.render(<Sculpture {...props} frame={swapped} />);
+    root.render(<Sculpture {...props} frame={swap} />);
   });
-  for (let i = 1; i <= 180; i++) store.getState().advance(i / 60);
-  expect(columns[0].scale.y).toBeCloseTo(0.35 + 34 / 34, 2);
-  expect(columns[0].position.y).toBeCloseTo(0.18 + columns[0].scale.y / 2, 5);
-  expect(columns.every((c) => Number.isFinite(c.scale.y))).toBe(true);
+  for (let i = 1; i <= 60; i++) store.getState().advance(i / 60);
+  expect(group.getObjectByName("item-0")).toBe(bars[0]);
+  expect(first.scale.y).toBeCloseTo(height, 5);
+  expect(bars[0].position.x).toBeCloseTo(slots[swap.ids.indexOf(0)], 5);
 });
 it("rotates the actual scene with yaw input and applies reduced-motion updates immediately", async () => {
   const { root, group, store } = await scene();

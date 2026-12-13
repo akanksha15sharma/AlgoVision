@@ -132,7 +132,7 @@ function SiteApp() {
             className={
               location.pathname === "/"
                 ? "route-content"
-                : "route-content studio-page section-width"
+                : `route-content studio-page section-width ${location.pathname === "/visualizer" ? "playground-page" : ""}`
             }
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}

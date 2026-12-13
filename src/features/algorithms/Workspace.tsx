@@ -22,6 +22,7 @@ import { usePreferences } from "../../stores/preferences";
 import { usePlayback } from "./usePlayback";
 import { ArrayChart, MergeBuffer } from "../../components/ArrayChart";
 import { AlgorithmView3D } from "../visuals/AlgorithmView3D";
+import { InteractiveBackdrop } from "../../components/visual/InteractiveBackdrop";
 import { definitions } from "./catalog";
 const initial = [64, 34, 25, 12, 82, 47, 58, 19, 73, 42, 91, 31];
 export default function Workspace() {
@@ -127,6 +128,7 @@ function AlgorithmWorkspace({
   };
   return (
     <>
+      <InteractiveBackdrop />
       <div className="page-heading">
         <div>
           <div className="eyebrow">
@@ -188,6 +190,88 @@ function AlgorithmWorkspace({
               <span>Beginner friendly</span>
             </div>
           </div>
+          <div
+            className="transport-dock"
+            role="region"
+            aria-label="Playback controls"
+          >
+            <div className="playback">
+              <div className="play-buttons">
+                <Button
+                  variant="ghost"
+                  aria-label="Reset visualization"
+                  onClick={reset}
+                >
+                  <RotateCcw size={17} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  aria-label="Previous step"
+                  disabled={step === 0 || targetError}
+                  onClick={() => {
+                    setPlaying(false);
+                    setStep((s) => s - 1);
+                  }}
+                >
+                  <SkipBack size={18} />
+                </Button>
+                <Button
+                  className="play-toggle"
+                  disabled={targetError}
+                  onClick={() => {
+                    if (step === frames.length - 1) setStep(0);
+                    setPlaying((p) => !p);
+                  }}
+                >
+                  {playing ? <Pause size={16} /> : <Play size={16} />}{" "}
+                  {playing ? "Pause" : "Play"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  aria-label="Next step"
+                  disabled={step === frames.length - 1 || targetError}
+                  onClick={() => {
+                    setPlaying(false);
+                    setStep((s) => s + 1);
+                  }}
+                >
+                  <SkipForward size={18} />
+                </Button>
+              </div>
+              <label className="speed">
+                Speed{" "}
+                <input
+                  aria-label="Playback speed"
+                  type="range"
+                  min="0.5"
+                  max="3"
+                  step="0.5"
+                  value={speed}
+                  onChange={(e) => setSpeed(Number(e.target.value))}
+                />
+                <b>{speed}×</b>
+              </label>
+            </div>
+            <label className="execution-timeline">
+              Execution step
+              <input
+                aria-label="Execution step"
+                disabled={targetError}
+                type="range"
+                min="0"
+                max={frames.length - 1}
+                value={step}
+                step="1"
+                onChange={(e) => {
+                  setPlaying(false);
+                  setStep(Number(e.target.value));
+                }}
+              />
+              <output>
+                {step}/{frames.length - 1}
+              </output>
+            </label>
+          </div>
           <div className="chart-title">
             <span>{algorithm}</span>
             <div className="legend">
@@ -241,81 +325,6 @@ function AlgorithmWorkspace({
               Step {step} / {frames.length - 1}
             </small>
           </div>
-          <div className="playback">
-            <div className="play-buttons">
-              <Button
-                variant="ghost"
-                aria-label="Reset visualization"
-                onClick={reset}
-              >
-                <RotateCcw size={17} />
-              </Button>
-              <Button
-                variant="ghost"
-                aria-label="Previous step"
-                disabled={step === 0 || targetError}
-                onClick={() => {
-                  setPlaying(false);
-                  setStep((s) => s - 1);
-                }}
-              >
-                <SkipBack size={18} />
-              </Button>
-              <Button
-                disabled={targetError}
-                onClick={() => {
-                  if (step === frames.length - 1) setStep(0);
-                  setPlaying((p) => !p);
-                }}
-              >
-                {playing ? <Pause size={16} /> : <Play size={16} />}{" "}
-                {playing ? "Pause" : "Play"}
-              </Button>
-              <Button
-                variant="ghost"
-                aria-label="Next step"
-                disabled={step === frames.length - 1 || targetError}
-                onClick={() => {
-                  setPlaying(false);
-                  setStep((s) => s + 1);
-                }}
-              >
-                <SkipForward size={18} />
-              </Button>
-            </div>
-            <label className="speed">
-              Speed{" "}
-              <input
-                aria-label="Playback speed"
-                type="range"
-                min="0.5"
-                max="3"
-                step="0.5"
-                value={speed}
-                onChange={(e) => setSpeed(Number(e.target.value))}
-              />
-              <b>{speed}×</b>
-            </label>
-          </div>
-          <label className="execution-timeline">
-            Execution step
-            <input
-              aria-label="Execution step"
-              disabled={targetError}
-              type="range"
-              min="0"
-              max={frames.length - 1}
-              value={step}
-              step="1"
-              onChange={(e) => {
-                setPlaying(false);
-                setStep(Number(e.target.value));
-              }}
-            />
-            <output>
-              {step}/{frames.length - 1}
-            </output>
-          </label>
           <div className="input-section">
             <label htmlFor="array">
               Your array <span>Make it your own</span>

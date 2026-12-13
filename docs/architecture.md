@@ -30,7 +30,7 @@ Engine tests verify sorting with duplicates, input immutability, target lookup, 
 
 Visual effects use a typed renderer boundary, with build-time aliases selecting installed enhanced packages or the local fallback. The educational engine is independent of graphics support. The Three.js/R3F renderer uses demand rendering and a capped device pixel ratio; the demo responds to viewport and page visibility. See design-system.md for design tokens, performance, accessibility, and the current verification limits.
 
-Renderer integration tests mount actual R3F components with Three.js meshes, substituting the GPU draw surface. They check height/color updates, yaw, reduced-motion snapping, camera frustums across aspect ratios, and context-loss listener cleanup. A separate DOM suite checks capability caching, visibility remounts, hidden-page startup, and graceful fallback. Installed enhanced dependencies and their integration tests are both checked by TypeScript.
+Renderer integration tests mount actual R3F components with Three.js meshes, substituting the GPU draw surface. They check stable-ID position/color updates, physical materials, studio lighting, label generation, yaw, reduced-motion snapping, camera frustums across aspect ratios, and context-loss listener cleanup. A separate DOM suite checks capability caching, visibility remounts, hidden-page startup, and graceful fallback. Installed enhanced dependencies and their integration tests are both checked by TypeScript.
 
 ## Identity and synchronization
 

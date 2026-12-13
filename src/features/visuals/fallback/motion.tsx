@@ -6,7 +6,11 @@ type MotionProps = ComponentProps<"div"> & {
   animate?: MotionState;
   whileInView?: MotionState;
   exit?: MotionState;
-  transition?: { duration?: number; delay?: number };
+  transition?: {
+    duration?: number;
+    delay?: number;
+    ease?: [number, number, number, number];
+  };
   viewport?: { once?: boolean; amount?: number };
   whileHover?: MotionState;
   whileTap?: MotionState;
@@ -47,7 +51,9 @@ function MotionDiv({
         {
           duration: (transition?.duration ?? 0.5) * 1000,
           delay: (transition?.delay ?? 0) * 1000,
-          easing: "cubic-bezier(.22,1,.36,1)",
+          easing: transition?.ease
+            ? `cubic-bezier(${transition.ease.join(",")})`
+            : "cubic-bezier(.22,1,.36,1)",
           fill: "backwards",
         },
       );

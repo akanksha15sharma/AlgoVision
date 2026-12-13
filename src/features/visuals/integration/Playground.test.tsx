@@ -6,6 +6,7 @@ import * as THREE from "three";
 import {
   PlaygroundSculpture,
   PlaygroundEnvironment,
+  playgroundBounds,
 } from "../enhanced/PlaygroundScene";
 import {
   generateFrames,
@@ -18,6 +19,12 @@ extend({
   Mesh: THREE.Mesh,
   BoxGeometry: THREE.BoxGeometry,
   MeshStandardMaterial: THREE.MeshStandardMaterial,
+  MeshPhysicalMaterial: THREE.MeshPhysicalMaterial,
+  SphereGeometry: THREE.SphereGeometry,
+  AmbientLight: THREE.AmbientLight,
+  HemisphereLight: THREE.HemisphereLight,
+  DirectionalLight: THREE.DirectionalLight,
+  SpotLight: THREE.SpotLight,
   MeshBasicMaterial: THREE.MeshBasicMaterial,
   PlaneGeometry: THREE.PlaneGeometry,
   GridHelper: THREE.GridHelper,
@@ -224,8 +231,80 @@ it("orbits the actual perspective camera and changes its distance when zooming",
   expect(camera.position.x).toBeCloseTo(0, 5);
   await view(Math.PI / 2, 1);
   expect(camera.position.x).toBeGreaterThan(0);
-  expect(camera.position.z).toBeCloseTo(0, 5);
+  expect(camera.position.z).toBeCloseTo(
+    playgroundBounds(3).getCenter(new THREE.Vector3()).z,
+    5,
+  );
   const before = camera.position.clone();
   await view(Math.PI / 2, 1.5);
   expect(camera.position.x).toBeLessThan(before.x);
+});
+it("uses tighter framing than the previous spherical envelope for a wide array", async () => {
+  const frame = generateFrames(
+      [64, 34, 25, 12, 82, 47, 58, 19, 73, 42, 91, 31],
+      "Bubble Sort",
+    )[0],
+    { root, store, props } = await scene(frame);
+  await act(async () => {
+    store.getState().setSize(960, 500);
+    root.render(
+      <>
+        <PlaygroundEnvironment
+          count={12}
+          yaw={-0.25}
+          zoom={1}
+          reduceMotion
+          onContextLost={props.onContextLost}
+        />
+        <PlaygroundSculpture {...props} />
+      </>,
+    );
+  });
+  const group = store.getState().scene.children[0];
+  group.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(group),
+    camera = store.getState().camera as THREE.PerspectiveCamera;
+  const projectedWidth = () => {
+    camera.updateMatrixWorld();
+    const xs = [];
+    for (const x of [box.min.x, box.max.x])
+      for (const y of [box.min.y, box.max.y])
+        for (const z of [box.min.z, box.max.z])
+          xs.push(new THREE.Vector3(x, y, z).project(camera).x);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+  const fittedWidth = projectedWidth(),
+    radius = Math.hypot((12 * 0.72) / 2 + 0.5, 2.5);
+  const { fitPerspectiveBounds } = await import("../enhanced/camera");
+  fitPerspectiveBounds(
+    camera,
+    960 / 500,
+    new THREE.Box3(
+      new THREE.Vector3(-radius, -0.2, -radius),
+      new THREE.Vector3(radius, 3.8, radius),
+    ),
+    1,
+    new THREE.Vector3(Math.sin(-0.25) * 9.3, 5.2, Math.cos(-0.25) * 9.3),
+  );
+  expect(fittedWidth / projectedWidth()).toBeGreaterThan(1.2);
+});
+it("configures one soft shadow light with bounded resolution and supporting studio lights", async () => {
+  const { root, store } = await scene(
+    generateFrames([3, 2, 1], "Bubble Sort")[0],
+  );
+  const { StudioLighting } = await import("../enhanced/StudioLighting");
+  await act(async () => {
+    root.render(<StudioLighting dark width={18} />);
+  });
+  const sceneGraph = store.getState().scene,
+    key = sceneGraph.getObjectByName("studio-key") as THREE.DirectionalLight;
+  expect(key.castShadow).toBe(true);
+  expect(key.shadow.mapSize.x).toBe(1024);
+  expect(key.shadow.mapSize.y).toBe(1024);
+  expect(sceneGraph.getObjectByName("studio-fill")).toBeInstanceOf(
+    THREE.DirectionalLight,
+  );
+  expect(sceneGraph.getObjectByName("studio-rim")).toBeInstanceOf(
+    THREE.SpotLight,
+  );
 });
