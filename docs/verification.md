@@ -27,6 +27,8 @@ The sandbox denies Vite's `127.0.0.1:5173` listening socket (`EPERM`) and Chrome
 
 ## Commands
 
+The final automated run passed 33 tests, application/test/enhanced integration type checks, and the enhanced production build.
+
 ```sh
 npm test
 npm run typecheck
@@ -38,4 +40,4 @@ See browser-checklist.md for the remaining real-browser checks. The large Three.
 
 ## GitHub delivery
 
-The completed redesign is committed locally. No Git remote or upstream was configured at verification time, and the GitHub integration was not connected. Remote publication must not be claimed until an authenticated push succeeds. Do not guess a repository owner or put credentials in the remote URL.
+The completed redesign is committed locally. The configured upstream is `origin/main`, targeting `github.com/akanksha15sharma/AlgoVision`. The normal SSH push failed because the client rejected `/etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf` ownership/permissions. An explicit HTTPS push to the same repository failed because `github.com` could not be resolved in this sandbox. No system SSH configuration or saved remote was changed. Remote publication remains unverified and must not be claimed until a push succeeds.
