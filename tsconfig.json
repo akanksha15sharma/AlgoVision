@@ -12,9 +12,16 @@
     "jsx": "react-jsx",
     "strict": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@motion-runtime": ["./src/features/visuals/fallback/motion.tsx"],
+      "@scene-renderer": ["./src/features/visuals/fallback/AlgorithmScene.tsx"]
     }
   },
   "include": ["src", "vite.config.ts"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/test",
+    "src/features/visuals/enhanced"
+  ]
 }

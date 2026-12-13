@@ -1,19 +1,38 @@
 # Browser verification
 
-## Current verification status
+## Current status
 
-The project passed automated engine, DOM interaction, playback, TypeScript, and production build checks. Real-browser verification was attempted in the agent environment, but the sandbox blocked Vite from opening `127.0.0.1:5173` (`listen EPERM`) and blocked Chrome startup socket operations. No real-browser verification or screenshot is claimed.
+All 24 automated tests pass, including local/offline renderer interactions. Full TypeScript checks and the production build also pass with the installed Three.js, React Three Fiber, and Motion packages. The sandbox denies local server sockets and Chrome startup. No screenshot, WebGL runtime verification, or real-browser layout verification is claimed.
 
-## Check locally
+## Run in a normal terminal
 
-Run `npm run dev` and open the printed URL in Chrome or Firefox. Also repeat the main playback flow with `npm run build` followed by `npm run preview`.
+```sh
+npm ci
+npm run setup:3d
+npm run dev
+```
 
-1. Open each of the five algorithms from the dropdown and library cards. Confirm that direct links retain the selected algorithm and browser back/forward navigation works.
-2. Apply `3, 2, 1`. Step forward and backward, play, pause, change speed, reset, and replay. All three sorting algorithms should end with `1, 2, 3`.
-3. For either search, use `42, 3, 9` and search for `42`, then `99`. Check found and missing messages. Binary Search should visibly sort the array before searching.
-4. Clear the target; try `0`, `101`, and a decimal. An error should appear and playback should be disabled until a valid target is entered.
-5. Try malformed arrays, out-of-range integers, 2 elements, and more than 24 elements. Confirm inline feedback and that invalid input does not replace the current trace. Apply 24 values and verify the chart scrolls without overlapping labels or page overflow.
-6. Randomize, switch contextual tabs, search the library, visit the interview guide, and open an unknown route to check recovery navigation.
-7. Finish a visualization, visit Learning path, and reload. The algorithm should remain completed without duplicate counts.
-8. At desktop width and at 375px mobile width, check readable controls, chart scrolling, code scrolling, keyboard focus, and navigation. Tab through the controls and operate them with the keyboard.
-9. Inspect the browser console for errors. Runtime network traffic should be limited to locally served frontend files (and Vite's development connection in dev mode).
+Check the printed URL in Chrome and Firefox. Repeat the main flows against `npm run build` followed by `npm run preview`. If offline, omit `setup:3d` and verify the local fallback.
+
+## Landing page and visual system
+
+- Verify the detailed landing page at `/#/`, including hero, sorting/searching cards, studio illustration, learning steps, FAQ, final CTA, and footer.
+- Play, pause, step, replay, reset, and rotate the sorting sculpture by dragging and by keyboard-operated range input. Compare values and status messages with the demo frames.
+- Confirm that categories open the correct library filter and each CTA leads to a working route.
+- Test light, dark, and initial system appearance. Reload to verify persisted theme and absence of a light-theme flash.
+- Set OS reduced motion. Confirm there is no floating, hover translation, scroll reveal, page movement, or automatic demo. The controls and content must remain accessible. Test the effects toggle independently.
+- Scroll the illustration offscreen and hide the tab. The demonstration should pause and the WebGL renderer should unmount. Use Performance tools to verify demand rendering and a stable idle GPU load.
+- Disable WebGL or trigger context failure; confirm that the local CSS 3D illustration and all learning tools still work.
+- Check 320px, 375px, 768px, 1024px, and 1440px widths for overflow, readable controls, code scrolling, chart scrolling, and navigation. Check touch dragging without preventing vertical page scroll.
+- Test mobile menu open/close, keyboard navigation, skip link, focus rings, FAQ disclosure, theme/effects button labels, and 200% zoom.
+
+## Learning functionality
+
+1. Open all five algorithms from library cards, the dropdown, and direct links. Test browser back/forward and legacy `/#/?algorithm=Bubble%20Sort` links.
+2. Apply `3, 2, 1`. Step forward/backward, play, pause, change speed, reset, and replay. Each sorting algorithm must finish with `1, 2, 3`.
+3. Search `[42, 3, 9]` for `42`, then `99`. Verify found/missing messages. Binary Search sorts input before searching.
+4. Clear the target; enter `0`, `101`, and a decimal. Verify feedback and disabled playback until a valid target is entered.
+5. Test malformed arrays, range limits, 2 and 25 elements. Invalid input must preserve the trace. Apply 24 values and verify horizontal chart scrolling without page overflow.
+6. Randomize; switch contextual tabs; filter/search the library; verify its empty state; visit the guide and an unknown route.
+7. Finish an algorithm and reload Learning path. Progress must persist without duplicate counts.
+8. Inspect console/network activity. Runtime traffic should remain local, including after installing enhanced packages; no CDN resources are needed.

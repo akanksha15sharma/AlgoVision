@@ -1,0 +1,29 @@
+# Visual system and renderer design
+
+## Art direction
+
+AlgoVision is a learning studio: editorial composition, precise diagrams, generous space, and interaction that explains a concept. The palette pairs deep blue with mint, muted violet, and warm comparison highlights. Gradients are localized to dimensional illustrations and selected words; diagrams are built specifically for sorting, searching, and the learning path. There are no fabricated testimonials or learner statistics.
+
+The landing page introduces the studio, provides a working sorting experiment, organizes the algorithm catalog, explains the learning loop, offers a clear path into interview preparation, and answers practical questions. Every CTA leads to a working route.
+
+## Shared system
+
+`src/index.css` begins with light/dark semantic tokens and common typography, then defines the landing experience, learning routes, workspace, responsive breakpoints, and reduced-motion rules. Body copy uses the system font stack; headings use tighter tracking and a consistent weight. Code uses a native monospace stack. No remote fonts are required.
+
+Dark mode is an intentional palette, not a color inversion. A prepaint script prevents the default light theme from flashing before persisted settings are loaded. OS dark-mode changes are followed while the preference is `system`; explicit theme changes persist locally.
+
+Motion uses short, bounded page entrances and one-time viewport reveals. Cards lift on hover, diagram satellites float gently, and the scene responds to dragging or an accessible range control. Reduced motion is honored in CSS, the fallback animation adapter, MotionConfig, and scene selection. The effects toggle is an additional user-controlled override; it never overrides an OS request to reduce motion.
+
+## Enhanced renderer boundary
+
+`SceneProps` is shared by the Three.js/R3F renderer and the local CSS 3D illustration. The interactive demo controls operate on real immutable Bubble Sort frames. No renderer mutates execution state.
+
+`visualAliases()` selects actual Three.js/R3F and Motion source only if the corresponding installed modules resolve. Offline source remains fully typed. Enhanced modules have a separate strict TypeScript configuration, checked whenever their libraries and types are installed. No stub types claim that unavailable third-party packages were validated.
+
+The WebGL renderer uses demand invalidation for interpolated height and rotation changes. Stable scenes stop rendering. Visibility and page-visibility checks stop demonstration timers and unmount the Canvas. Device pixel ratio is capped, geometry is simple, and the scene uses direct lighting without shadows or postprocessing.
+
+A failed or unsupported WebGL context shows the CSS 3D illustration, and the illustration always remains usable with keyboard controls. Optional-package absence is visible in build output and documented in the README.
+
+## Known verification limits
+
+The optional graphics packages are installed, and the enhanced integration passes full TypeScript checks and the production build. All 24 automated tests pass; UI tests use the local renderer. The sandbox still blocks local listening sockets and Chrome startup, so a real desktop/mobile browser pass, both renderers, live OS preference changes, and actual GPU performance remain part of the browser checklist.

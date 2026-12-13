@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@scene-renderer": ["./src/features/visuals/enhanced/AlgorithmScene.tsx"],
+      "@motion-runtime": ["./src/features/visuals/enhanced/motion.ts"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
+}

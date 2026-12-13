@@ -1,52 +1,79 @@
 # AlgoVision
 
-Frontend-only DSA learning workspace built with React, TypeScript, Vite, Tailwind CSS, shadcn/ui-style Radix primitives, React Router, and Zustand.
+A standalone DSA learning studio built with React, TypeScript, Vite, Tailwind CSS, owned shadcn-style primitives, React Router, and Zustand. The redesigned experience includes an editorial landing page, dimensional algorithm illustrations, an interactive sorting demo, themed learning tools, and device-local progress.
 
 ## Run locally
 
-Requires Node.js 22.12 or newer and npm. This is a standalone frontend project: no backend, hosting account, credentials, or platform services are required.
+Requires Node.js 22.12 or newer and npm.
 
 ```sh
 npm ci
 npm run dev
+```
+
+```sh
 npm test
 npm run typecheck
 npm run build
 npm run preview
 ```
 
+No account, backend, platform SDK, external models, remote textures, or runtime CDN is required. The core learning tools work without WebGL.
+
+## Enhanced 3D and motion
+
+Three.js, React Three Fiber, Motion, and Three.js types are declared as optional dependencies. Their actual implementations live in `src/features/visuals/enhanced/`.
+
+**Verification status:** the optional packages are installed locally. The actual Three.js/R3F/Motion integrations pass their full TypeScript checks and the production build, and all 24 automated tests pass. Real-browser layout and WebGL runtime verification remain blocked by sandbox restrictions. The local CSS 3D and Web Animations fallbacks are also covered by the automated UI tests.
+
+With registry access, run:
+
+```sh
+npm run setup:3d
+npm run typecheck
+npm test
+npm run build
+```
+
+`setup:3d` explicitly installs the pinned optional packages and checks their TypeScript integration. Restart Vite after installation. Vite selects the enhanced modules automatically when the packages are available; no CDN or network loading occurs at runtime. The lockfile should be retained after online installation so the enhanced dependency graph is reproducible.
+
+The normal build prints which renderer is available. Enhanced code is additionally typechecked when all optional packages are present; the offline application does not pretend that the WebGL integration has been verified.
+
 ## Architecture
 
-- `src/app`: application shell, routes, and page composition.
-- `src/features/algorithms`: pure execution engine, typed immutable frames, algorithm code, and correctness tests.
-- `src/components/ArrayChart.tsx`: reusable accessible array visualization.
-- `src/components/ui`: reusable shadcn-style primitives with Radix Slot, CVA variants, and class merging. Component ownership stays in the repository.
-- `src/stores`: Zustand persisted learning preferences. No account or backend is required.
-- `src/test`: shared Testing Library setup.
+- `src/app`: shared navigation, footer, routing, library, learning path, and interview studio.
+- `src/features/home`: detailed landing page and interaction tests.
+- `src/features/algorithms`: pure algorithm engine, immutable execution frames, workspace, playback hook, and tests.
+- `src/features/visuals`: renderer contract, interactive demonstration, WebGL error boundary, and enhanced/offline renderer implementations.
+- `src/components`: reusable array chart, isometric SVG illustrations, scroll reveals, and UI primitives.
+- `src/lib/appearance.tsx`: light/dark/system preference, effects toggle, OS motion preference, and appearance persistence.
+- `src/stores`: browser-local learning progress, stored separately from appearance preferences.
+- `scripts/visual-features.mjs`: build-time capability detection and renderer aliases.
 
-The data flow is **validated input → pure algorithm → immutable frames → selected frame → React view**. Local state owns ephemeral playback and input. Zustand persists completed algorithms in browser localStorage. Hash routing works on static hosting without rewrite rules.
+The learning loop is **validated input → pure algorithm → immutable frames → playback state → React view**. The homepage demonstration reuses the same engine and playback hook. Visual effects never determine algorithm correctness.
 
-The Vite alias `@/` maps to `src/` and matches the shadcn component configuration.
+## Routes
 
-Supported visualizations: Bubble Sort, Selection Sort, Insertion Sort, Linear Search, Binary Search. Controls include play/pause, reverse and forward stepping, reset, speed adjustment, custom input, randomization, and search target. The library, learning path, interview guide, contextual notes, and progress tracking are functional.
+- `/#/`: landing page.
+- `/#/visualizer`: complete interactive playground; supports `?algorithm=Binary%20Search`.
+- `/#/library`: searchable catalog with sorting/searching categories.
+- `/#/roadmap`: saved learning progress.
+- `/#/guide`: interview workflow and project explanation.
 
-Algorithm complexity labels describe algorithm operations. The visualization itself precomputes a trace, using additional memory proportional to the number and size of frames. Inputs are bounded to 24 elements. Binary Search explicitly sorts the input before searching; that preprocessing cost is separate from the displayed search complexity. Code excerpts are educational pseudocode, not executed code.
+Legacy root algorithm links such as `/#/?algorithm=Bubble%20Sort` redirect to the playground. Hash routing works on static hosting without rewrites.
 
-## Development workflow
+## Accessibility and performance
 
-Add or update the algorithm engine first, test correctness and trace immutability, register its metadata/code, then connect the presentation. Run `npm test` and `npm run build` before review. Keep derived frames out of persistent global state. Avoid timer side effects in the algorithm engine; playback timers are managed and cleaned up by React effects.
+The OS reduced-motion setting and the visible effects toggle disable decorative motion. Algorithm playback is user-initiated. Both themes use shared semantic color tokens and persist locally; a small prepaint script applies the saved theme before React mounts.
 
-See [the development roadmap and interview walkthrough](docs/architecture.md).
+The WebGL scene is lazy-loaded only when visible, supported, and motion is enabled. It uses demand rendering, a pixel-ratio cap of 1.5, limited simple geometry, and no postprocessing, shadows, external textures, or models. It unmounts offscreen or in a hidden tab. The demo timer pauses when hidden; CSS ambient effects pause offscreen. Hover and background effects use transform and opacity. A WebGL error boundary and local dimensional illustration preserve the learning experience when graphics fail.
+
+Navigation includes a mobile menu, skip link, visible focus states, accessible theme/effects controls, and keyboard scene rotation. Large arrays and code panes scroll within their own regions.
 
 ## Verification
 
-- `npm test`: engine correctness, playback timing and cleanup, input validation, routing, searching, reset, randomization, and large-array rendering.
-- `npm run typecheck`: checks application and test TypeScript.
-- `npm run build`: creates the static production app in `dist/`.
-- `npm run preview`: serves that production build locally.
+Automated engine, playback, DOM interaction, theme, reduced-motion, and navigation tests are provided. `npm run typecheck` checks application and test TypeScript; `npm run build` produces `dist/`.
 
-The automated tests, type checks, and production build pass. A real-browser check was attempted, but the execution sandbox denied Vite's local listening socket (`EPERM`) and Chrome's startup socket operations. DOM tests use jsdom; they do not verify actual browser layout. Browser verification remains incomplete. Follow the [browser checklist](docs/browser-checklist.md) in a normal desktop terminal.
+Real-browser verification is unavailable in this sandbox: local server listening sockets and Chrome startup operations were denied. jsdom tests do not verify actual layout or WebGL. See [the browser checklist](docs/browser-checklist.md) for desktop, mobile, theme, motion, and WebGL checks.
 
-## Static hosting
-
-Serve the contents of `dist/` with any static web server. Hash-based routes work without server rewrites. Learning progress lives only in this browser's localStorage; clearing browser data resets it. No external runtime services are used.
+See [the architecture, roadmap, and interview walkthrough](docs/architecture.md) and [the visual system notes](docs/design-system.md).

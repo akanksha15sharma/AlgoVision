@@ -7,7 +7,27 @@
       name="description"
       content="Understand algorithms one step at a time with AlgoVision."
     />
-    <title>AlgoVision — Make algorithms click</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#1c3044" />
+    <script>
+      try {
+        const appearance = JSON.parse(
+          localStorage.getItem("algovision-appearance") || "null",
+        )?.state;
+        const dark =
+          appearance?.theme === "dark" ||
+          ((!appearance?.theme || appearance.theme === "system") &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.motion =
+          appearance?.effects === false ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "reduced"
+            : "full";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch {}
+    </script>
+    <title>AlgoVision — See algorithms differently</title>
   </head>
   <body>
     <div id="root"></div>

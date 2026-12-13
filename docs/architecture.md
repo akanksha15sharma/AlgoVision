@@ -2,7 +2,7 @@
 
 ## Responsibility boundaries
 
-The engine is independent of React and can run in a worker later. Every Frame contains a value snapshot, active and settled indices, counters, a message, and a code line. React selects a frame and renders it. Cleanup in the playback effect prevents stale intervals. Progress is the only persisted state. UI primitives have typed variants; visual styles and responsive rules remain centralized.
+The engine is independent of React and can run in a worker later. Every Frame contains a value snapshot, active and settled indices, counters, a message, and a code line. React selects a frame and renders it. Cleanup in the playback effect prevents stale intervals. Learning progress and appearance preferences are persisted independently. UI primitives have typed variants; visual styles and responsive rules remain centralized.
 
 App.tsx owns the navigation shell. Routed learning pages are composed in app/pages.tsx; the interactive workspace and playback hook live with the algorithm feature. ArrayChart is a reusable presentation component. As the catalog grows, split each learning page into its own feature module. HashRouter keeps deployment entirely static. There are no API keys, backend calls, or server state.
 
@@ -10,9 +10,10 @@ App.tsx owns the navigation shell. Routed learning pages are composed in app/pag
 
 1. Foundation — complete: strict TypeScript, Vite, Tailwind, owned UI primitives, routing, Zustand, Vitest, Testing Library.
 2. Core learning loop — complete: five algorithms, immutable traces, playback, input validation, comparisons and swaps, code highlights, complexity notes.
-3. Learning experience — complete: searchable catalog, per-algorithm deep links, browser-local progress, contextual explanations, interview preparation.
-4. Next release: add merge/quick sort and stack/queue visualizations, add focused edge-case exercises.
-5. Expansion: graph traversal with an SVG canvas, keyboard playback shortcuts, trace checkpoints and worker computation for larger datasets, browser end-to-end and accessibility testing, CI checks.
+3. Learning experience — complete: searchable catalog with categories, per-algorithm deep links, browser-local progress, contextual explanations, interview preparation.
+4. Visual redesign — local implementation complete: detailed landing page, shared navigation, themed routes, dimensional demo, original isometric diagrams, viewport reveals, and reduced-motion controls. Three.js/R3F/Motion dependencies are installed, and their full TypeScript checks and production build pass. Real-browser and GPU verification remain pending browser access.
+5. Next release: add merge/quick sort and stack/queue visualizations, add focused edge-case exercises.
+6. Expansion: graph traversal with an SVG canvas, keyboard playback shortcuts, trace checkpoints and worker computation for larger datasets, browser end-to-end and accessibility testing, CI checks.
 
 ## Placement interview explanation
 
@@ -22,4 +23,8 @@ Walk through the engine first, then the playback effects, then the tests. Demons
 
 ## Testing strategy
 
-Engine tests verify sorting with duplicates, input immutability, target lookup, missing targets, and empty input. UI tests verify invalid-input feedback, deterministic stepping, routing, and catalog filtering. Playback hook tests verify speed, completion, trace changes, and timer cleanup. TypeScript checks and the Vite production build validate the complete source bundle. Browser testing remains a separate verification layer; see browser-checklist.md for the remaining real-browser checks and the sandbox limitation.
+Engine tests verify sorting with duplicates, input immutability, target lookup, missing targets, and empty input. UI tests verify invalid-input feedback, deterministic stepping, routing, and catalog filtering. Playback hook tests verify speed, completion, trace changes, and timer cleanup. Landing-page tests cover navigation, the dimensional demo, hidden-tab pausing, theme persistence, reduced motion, FAQ interaction, mobile navigation, and the skip link. TypeScript checks and the Vite production build validate the complete source bundle. Browser testing remains a separate verification layer; see browser-checklist.md for the remaining real-browser checks and the sandbox limitation.
+
+## Renderer architecture
+
+Visual effects use a typed renderer boundary, with build-time aliases selecting installed enhanced packages or the local fallback. The educational engine is independent of graphics support. The Three.js/R3F renderer uses demand rendering and a capped device pixel ratio; the demo responds to viewport and page visibility. See design-system.md for design tokens, performance, accessibility, and the current verification limits.

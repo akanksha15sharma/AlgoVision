@@ -1,92 +1,207 @@
-import { NavLink, Routes, Route, Link } from "react-router";
+import { useEffect, useState } from "react";
 import {
-  Activity,
-  BookOpen,
-  ChevronRight,
-  Compass,
-  GraduationCap,
-  Layers,
-  Sparkles,
-  Target,
-} from "lucide-react";
+  Link,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+} from "react-router";
+import { BookOpen, Eye, EyeOff, Menu, Moon, Play, Sun, X } from "lucide-react";
+import { motion, MotionConfig } from "@motion-runtime";
+import {
+  AppearanceProvider,
+  useAppearance,
+  useVisualPreferences,
+} from "../lib/appearance";
 import Workspace from "../features/algorithms/Workspace";
+import Home from "../features/home/Home";
 import { Library, Roadmap, Guide } from "./pages";
-
+function Brand() {
+  return (
+    <Link className="brand" to="/" aria-label="AlgoVision home">
+      <span className="brand-mark" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+      <span>
+        algo<span>vision</span>
+        <span className="brand-period">.</span>
+      </span>
+    </Link>
+  );
+}
+function HomeRoute() {
+  const [params] = useSearchParams();
+  return params.has("algorithm") ? (
+    <Navigate replace to={`/visualizer?${params.toString()}`} />
+  ) : (
+    <Home />
+  );
+}
+function SiteApp() {
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { dark, reduceMotion } = useVisualPreferences();
+  const { setTheme, effects, toggleEffects } = useAppearance();
+  useEffect(() => {
+    setMenuOpen(false);
+    document.documentElement.scrollTop = 0;
+    const titles: Record<string, string> = {
+      "/": "See algorithms differently",
+      "/visualizer": "Algorithm playground",
+      "/library": "Algorithm library",
+      "/roadmap": "Your learning path",
+      "/guide": "Interview studio",
+    };
+    document.title = `${titles[location.pathname] ?? "Page not found"} — AlgoVision`;
+  }, [location.pathname]);
+  return (
+    <MotionConfig reducedMotion={reduceMotion ? "always" : "never"}>
+      <div className="app-shell">
+        <a
+          className="skip-link"
+          href="#main-content"
+          onClick={(event) => {
+            event.preventDefault();
+            document.getElementById("main-content")?.focus();
+          }}
+        >
+          Skip to content
+        </a>
+        <header className="site-header">
+          <div className="header-inner">
+            <Brand />
+            <nav
+              id="primary-navigation"
+              className={`primary-navigation ${menuOpen ? "is-open" : ""}`}
+              aria-label="Main navigation"
+            >
+              <NavLink to="/" end>
+                Overview
+              </NavLink>
+              <NavLink to="/visualizer">Playground</NavLink>
+              <NavLink to="/library">Library</NavLink>
+              <NavLink to="/roadmap">Learning path</NavLink>
+              <NavLink to="/guide">Interview prep</NavLink>
+            </nav>
+            <div className="header-tools">
+              <button
+                className="icon-button effects-toggle"
+                aria-label={
+                  effects
+                    ? "Turn decorative motion off"
+                    : "Turn decorative motion on"
+                }
+                aria-pressed={effects}
+                onClick={toggleEffects}
+              >
+                {effects ? <Eye size={18} /> : <EyeOff size={18} />}
+              </button>
+              <button
+                className="icon-button theme-toggle"
+                aria-label={
+                  dark ? "Switch to light theme" : "Switch to dark theme"
+                }
+                aria-pressed={dark}
+                onClick={() => setTheme(dark ? "light" : "dark")}
+              >
+                {dark ? <Sun size={19} /> : <Moon size={19} />}
+              </button>
+              <Link to="/visualizer" className="header-cta">
+                Let’s explore <Play size={12} fill="currentColor" />
+              </Link>
+              <button
+                className="icon-button menu-toggle"
+                aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+                aria-expanded={menuOpen}
+                aria-controls="primary-navigation"
+                onClick={() => setMenuOpen((p) => !p)}
+              >
+                {menuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
+          </div>
+        </header>
+        <main id="main-content" tabIndex={-1}>
+          <motion.div
+            key={location.pathname}
+            className={
+              location.pathname === "/"
+                ? "route-content"
+                : "route-content studio-page section-width"
+            }
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.32 }}
+          >
+            <Routes>
+              <Route path="/" element={<HomeRoute />} />
+              <Route path="/visualizer" element={<Workspace />} />
+              <Route path="/library" element={<Library />} />
+              <Route path="/roadmap" element={<Roadmap />} />
+              <Route path="/guide" element={<Guide />} />
+              <Route
+                path="*"
+                element={
+                  <section className="not-found">
+                    <span className="eyebrow">A SMALL DETOUR</span>
+                    <h1>
+                      Let’s get you back
+                      <br />
+                      to the good stuff.
+                    </h1>
+                    <p>This page doesn’t exist. Your next idea still does.</p>
+                    <Link className="button primary" to="/visualizer">
+                      Open the playground
+                    </Link>
+                  </section>
+                }
+              />
+            </Routes>
+          </motion.div>
+        </main>
+        <footer className="site-footer section-width">
+          <div className="footer-top">
+            <div>
+              <Brand />
+              <p>
+                A different way to see.
+                <br />A better way to understand.
+              </p>
+            </div>
+            <div className="footer-links">
+              <div>
+                <span>THE STUDIO</span>
+                <Link to="/visualizer">Algorithm playground</Link>
+                <Link to="/library">Explore algorithms</Link>
+              </div>
+              <div>
+                <span>YOUR NEXT STEP</span>
+                <Link to="/roadmap">Your learning path</Link>
+                <Link to="/guide">Interview preparation</Link>
+              </div>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <span>Made for curious minds.</span>
+            <span>
+              <BookOpen size={14} /> Learn a little. Understand a lot.
+            </span>
+            <span>© {new Date().getFullYear()} AlgoVision</span>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
+  );
+}
 export default function App() {
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <Link to="/" className="brand">
-          <span className="brand-icon">
-            <Activity size={22} />
-          </span>
-          Algo<span>Vision</span>
-        </Link>
-        <div className="sidebar-label">WORKSPACE</div>
-        <nav>
-          <NavLink to="/" end>
-            <Compass size={19} />
-            Visualizer<span className="nav-pill">PLAY</span>
-          </NavLink>
-          <NavLink to="/library">
-            <Layers size={19} />
-            Algorithm library
-          </NavLink>
-          <NavLink to="/roadmap">
-            <Target size={19} />
-            Learning path
-          </NavLink>
-          <NavLink to="/guide">
-            <GraduationCap size={19} />
-            Interview prep
-          </NavLink>
-        </nav>
-        <div className="sidebar-tip">
-          <div>
-            <Sparkles size={18} /> Aha moments await.
-          </div>
-          <p>The best way to understand an algorithm? Watch it think.</p>
-          <Link to="/roadmap">
-            Find your learning path <ChevronRight size={15} />
-          </Link>
-        </div>
-        <div className="sidebar-bottom">
-          <div className="avatar">AV</div>
-          <div>
-            Your learning space<small>Stay curious. Keep building.</small>
-          </div>
-        </div>
-      </aside>
-      <div className="main-shell">
-        <header>
-          <div className="breadcrumb">
-            Workspace <ChevronRight size={14} />
-            <span>AlgoVision lab</span>
-          </div>
-          <Link to="/guide">
-            <BookOpen size={16} />
-            Quick guide
-          </Link>
-          <span className="version">v1.0</span>
-        </header>
-        <main>
-          <Routes>
-            <Route path="/" element={<Workspace />} />
-            <Route path="/library" element={<Library />} />
-            <Route path="/roadmap" element={<Roadmap />} />
-            <Route path="/guide" element={<Guide />} />
-            <Route
-              path="*"
-              element={
-                <div className="panel guide">
-                  <h1>Page not found</h1>
-                  <Link to="/">Return to workspace</Link>
-                </div>
-              }
-            />
-          </Routes>
-        </main>
-      </div>
-    </div>
+    <AppearanceProvider>
+      <SiteApp />
+    </AppearanceProvider>
   );
 }

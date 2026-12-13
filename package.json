@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && node scripts/check-visuals.mjs && vite build",
     "test": "vitest run",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
-    "test:watch": "vitest"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && node scripts/check-visuals.mjs",
+    "test:watch": "vitest",
+    "setup:3d": "npm install --save-optional three@0.175.0 @react-three/fiber@9.1.2 motion@12.6.2 @types/three@0.175.0 && node scripts/check-visuals.mjs --require"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.1.1",
@@ -24,17 +25,17 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "26.1.0",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vite": "8.3.8",
-    "vitest": "5.1.2",
-    "@testing-library/jest-dom": "6.9.1",
-    "@testing-library/react": "16.3.3",
-    "@testing-library/dom": "10.4.2",
-    "jsdom": "26.1.0"
+    "vitest": "5.1.2"
   },
   "overrides": {
     "postcss": "8.5.33",
@@ -49,5 +50,11 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "optionalDependencies": {
+    "@react-three/fiber": "^9.1.2",
+    "@types/three": "^0.175.0",
+    "motion": "^12.6.2",
+    "three": "^0.175.0"
   }
 }

@@ -5,7 +5,7 @@ import App from "./App";
 afterEach(cleanup);
 it("validates input and steps through a visualization", () => {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/visualizer"]}>
       <App />
     </MemoryRouter>,
   );
@@ -106,7 +106,7 @@ it("finds a search target, reports a missing target, and can reset", () => {
 
 it("accepts the maximum array size and gives its chart room to scroll", () => {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/visualizer"]}>
       <App />
     </MemoryRouter>,
   );
@@ -132,7 +132,7 @@ it("accepts the maximum array size and gives its chart room to scroll", () => {
 
 it("rejects non-decimal array values and keeps the current trace", () => {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/visualizer"]}>
       <App />
     </MemoryRouter>,
   );
