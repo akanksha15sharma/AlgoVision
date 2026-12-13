@@ -217,55 +217,57 @@ export default function Home() {
             </Link>
           </Button>
         </Reveal>
-        <Reveal className="studio-window" delay={0.1}>
-          <div className="window-title">
-            <span className="window-dots">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>the moment it clicks.js</span>
-            <Code2 size={16} />
-          </div>
-          <div className="mini-code">
-            <span className="code-comment">
-              // A small swap. A clearer picture.
-            </span>
-            <span>
-              <em>if</em> (arr[j] &gt; arr[j + 1]) {"{"}
-            </span>
-            <span className="code-indent">swap(arr, j, j + 1);</span>
-            <span>{"}"}</span>
-          </div>
-          <div className="mini-array">
-            {[12, 25, 34, 64, 42].map((v, i) => (
-              <div
-                key={v}
-                className={
-                  i === 3
-                    ? "mini-value comparing"
-                    : i === 4
-                      ? "mini-value next"
-                      : "mini-value"
-                }
-              >
-                <span>{v}</span>
-                <small>{i}</small>
-              </div>
-            ))}
-          </div>
-          <div className="mini-explanation">
-            <Sparkles size={18} />
-            <p>
-              64 is greater than 42.
-              <br />
-              <strong>Let’s switch their places.</strong>
-            </p>
-            <span>ONE STEP CLOSER</span>
-          </div>
-          <div className="studio-float">
-            <Check size={16} />
-            <span>That’s the idea.</span>
+        <Reveal className="studio-window-reveal" delay={0.1}>
+          <div className="studio-window">
+            <div className="window-title">
+              <span className="window-dots">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>the moment it clicks.js</span>
+              <Code2 size={16} />
+            </div>
+            <div className="mini-code">
+              <span className="code-comment">
+                // A small swap. A clearer picture.
+              </span>
+              <span>
+                <em>if</em> (arr[j] &gt; arr[j + 1]) {"{"}
+              </span>
+              <span className="code-indent">swap(arr, j, j + 1);</span>
+              <span>{"}"}</span>
+            </div>
+            <div className="mini-array">
+              {[12, 25, 34, 64, 42].map((v, i) => (
+                <div
+                  key={v}
+                  className={
+                    i === 3
+                      ? "mini-value comparing"
+                      : i === 4
+                        ? "mini-value next"
+                        : "mini-value"
+                  }
+                >
+                  <span>{v}</span>
+                  <small>{i}</small>
+                </div>
+              ))}
+            </div>
+            <div className="mini-explanation">
+              <Sparkles size={18} />
+              <p>
+                64 is greater than 42.
+                <br />
+                <strong>Let’s switch their places.</strong>
+              </p>
+              <span>ONE STEP CLOSER</span>
+            </div>
+            <div className="studio-float">
+              <Check size={16} />
+              <span>That’s the idea.</span>
+            </div>
           </div>
         </Reveal>
       </section>

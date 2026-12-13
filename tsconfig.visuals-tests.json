@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.visuals.json",
+  "include": ["src/features/visuals/integration", "src/test/setup.ts"],
+  "exclude": []
+}

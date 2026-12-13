@@ -1,5 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "include": ["src", "vitest.config.ts"],
-  "exclude": ["src/features/visuals/enhanced"]
+  "exclude": [
+    "src/features/visuals/enhanced",
+    "src/features/visuals/integration"
+  ]
 }

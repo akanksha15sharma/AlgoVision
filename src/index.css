@@ -3418,3 +3418,19 @@ select {
 .sculpture[data-active="false"] .scene-satellite {
   animation-play-state: paused;
 }
+
+/* Keep the studio's perspective independent from Motion's entrance transform. */
+.studio-window-reveal {
+  min-width: 0;
+}
+.studio-window {
+  margin-inline: auto;
+}
+@media (max-width: 640px) {
+  .mini-array {
+    gap: clamp(6px, 2vw, 10px);
+  }
+  .mini-value > span {
+    width: clamp(34px, 10.5vw, 45px);
+  }
+}

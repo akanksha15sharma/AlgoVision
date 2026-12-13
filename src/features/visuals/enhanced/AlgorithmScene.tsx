@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { SceneProps } from "../types";
+import { fitSculptureCamera } from "./camera";
 function Column({
   value,
   index,
@@ -43,7 +44,7 @@ function Column({
     </mesh>
   );
 }
-function Sculpture({ frame, dark, reduceMotion, yaw }: SceneProps) {
+export function Sculpture({ frame, dark, reduceMotion, yaw }: SceneProps) {
   const root = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => invalidate(), [yaw, frame, dark, invalidate]);
@@ -129,6 +130,33 @@ function Sculpture({ frame, dark, reduceMotion, yaw }: SceneProps) {
     </group>
   );
 }
+export function SceneEnvironment({
+  onContextLost,
+}: {
+  onContextLost?: () => void;
+}) {
+  const { camera, size, gl, invalidate } = useThree();
+  useLayoutEffect(() => {
+    if (
+      camera instanceof THREE.PerspectiveCamera &&
+      size.width > 0 &&
+      size.height > 0
+    ) {
+      fitSculptureCamera(camera, size.width / size.height);
+      invalidate();
+    }
+  }, [camera, size.width, size.height, invalidate]);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const lost = (event: Event) => {
+      event.preventDefault();
+      onContextLost?.();
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    return () => canvas.removeEventListener("webglcontextlost", lost);
+  }, [gl, onContextLost]);
+  return null;
+}
 export default function AlgorithmScene(props: SceneProps) {
   // Demand rendering only: the scene sleeps when stable and when offscreen.
   return (
@@ -139,6 +167,7 @@ export default function AlgorithmScene(props: SceneProps) {
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
       aria-hidden="true"
     >
+      <SceneEnvironment onContextLost={props.onContextLost} />
       <ambientLight intensity={props.dark ? 0.7 : 1.2} />
       <directionalLight position={[3, 7, 4]} intensity={3} />
       <pointLight position={[-4, 3, 2]} color="#aaa5ff" intensity={14} />

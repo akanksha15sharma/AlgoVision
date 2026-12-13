@@ -2,7 +2,7 @@
 
 ## Current status
 
-All 24 automated tests pass, including local/offline renderer interactions. Full TypeScript checks and the production build also pass with the installed Three.js, React Three Fiber, and Motion packages. The sandbox denies local server sockets and Chrome startup. No screenshot, WebGL runtime verification, or real-browser layout verification is claimed.
+Automated tests cover local/offline renderer interactions, actual R3F scene reconciliation and Three.js objects, camera projection at portrait/desktop sizes, context-loss handling, and the real Motion React renderer. GPU drawing is substituted in the scene tests. Full TypeScript checks and the production build also pass with the installed Three.js, React Three Fiber, and Motion packages. The sandbox denies local server sockets and Chrome startup. No screenshot, WebGL runtime verification, or real-browser layout verification is claimed.
 
 ## Run in a normal terminal
 

@@ -1,0 +1,41 @@
+# Enhanced-renderer verification
+
+## Scope and environment
+
+Three.js 0.175.0, React Three Fiber 9.1.2, and Motion 12.6.2 are installed and selected by the production build. This project remains a standalone frontend application.
+
+The sandbox denies Vite's `127.0.0.1:5173` listening socket (`EPERM`) and Chrome startup socket operations. Therefore this report does not claim real-browser layout, screenshot, shader, pixel-output, or GPU-performance verification.
+
+## Verification layers
+
+- Existing correctness and UI tests cover the five algorithms, validation, search outcomes, forward/reverse stepping, playback, reset, randomization, category search, routing, themes, reduced motion, FAQ, and mobile navigation.
+- The enhanced integration suite uses actual R3F reconciliation and Three.js objects. A substitute draw surface avoids needing a GPU. Tests inspect live mesh heights, positions, material colors, yaw interpolation, and immediate reduced-motion updates.
+- The camera test projects the sculpture's actual world-space bounds through the fitted perspective camera. It checks portrait and desktop aspect ratios and the minimum, midpoint, and maximum allowed rotation for clipping.
+- Context-loss tests check event handling and listener removal. Separate DOM lifecycle tests check safe fallback, one-time capability probing, offscreen remounting, and initially hidden pages.
+- The Motion test renders the real Motion React component and waits for the final animated state. DOM tests of fallback animations remain separate.
+- TypeScript checks application code, normal tests, enhanced code, and enhanced integration tests. Vite builds the enhanced renderer into a lazy-loaded production chunk.
+
+## Fixes made during verification
+
+1. Capture the drag delta before scheduling state updates; do not read a mutable pointer ref inside a deferred updater. Stop dragging when pointer capture is lost.
+2. Fit the camera in both axes so portrait views retain the full sculpture, including satellites.
+3. Handle WebGL context loss by switching to the local illustration while preserving demonstration controls.
+4. Probe WebGL once per mounted preview and wait until a hidden page becomes active before creating a context.
+5. Keep Motion's entrance transform on a wrapper, preserving the studio window's independent perspective transform.
+6. Scale the mini-array cells and gaps on narrow screens.
+7. Deduplicate React and Three.js in the production bundle and use a single ESM Three.js instance in integration tests.
+
+## Commands
+
+```sh
+npm test
+npm run typecheck
+npm run build
+git diff --check
+```
+
+See browser-checklist.md for the remaining real-browser checks. The large Three.js chunk is lazy-loaded; Vite may report a chunk-size advisory. That advisory is not a failed build, and real GPU performance remains unmeasured.
+
+## GitHub delivery
+
+The completed redesign is committed locally. No Git remote or upstream was configured at verification time, and the GitHub integration was not connected. Remote publication must not be claimed until an authenticated push succeeds. Do not guess a repository owner or put credentials in the remote URL.

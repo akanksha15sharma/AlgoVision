@@ -5,4 +5,5 @@ export type SceneProps = {
   dark: boolean;
   active: boolean;
   yaw: number;
+  onContextLost?: () => void;
 };

@@ -3,6 +3,7 @@ import {
   Suspense,
   lazy,
   useEffect,
+  useCallback,
   useRef,
   useState,
   type ReactNode,
@@ -15,12 +16,15 @@ import Fallback from "./fallback/AlgorithmScene";
 const Scene = lazy(() => import("@scene-renderer"));
 const demoFrames = generateFrames([64, 34, 78, 25, 52, 42], "Bubble Sort");
 class SceneBoundary extends Component<
-  { children: ReactNode; fallback: ReactNode },
+  { children: ReactNode; fallback: ReactNode; onFailure: () => void },
   { failed: boolean }
 > {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFailure();
   }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
@@ -30,9 +34,11 @@ export function ScenePreview() {
   const { dark, reduceMotion } = useVisualPreferences();
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const [pageActive, setPageActive] = useState(true);
+  const [pageActive, setPageActive] = useState(() => !document.hidden);
   const [webgl, setWebgl] = useState(false);
   const [yaw, setYaw] = useState(0);
+  const checkedWebgl = useRef(false);
+  const handleRendererFailure = useCallback(() => setWebgl(false), []);
   const drag = useRef<number | null>(null);
   const { step, playing, setStep, setPlaying } = usePlayback(demoFrames, 2);
   const frame = demoFrames[step];
@@ -58,10 +64,13 @@ export function ScenePreview() {
   useEffect(() => {
     if (
       !visible ||
+      !pageActive ||
       reduceMotion ||
+      checkedWebgl.current ||
       typeof WebGL2RenderingContext === "undefined"
     )
       return;
+    checkedWebgl.current = true;
     try {
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("webgl2");
@@ -70,12 +79,19 @@ export function ScenePreview() {
     } catch {
       setWebgl(false);
     }
-  }, [visible, reduceMotion]);
+  }, [visible, pageActive, reduceMotion]);
   const active = visible && pageActive;
   useEffect(() => {
     if (!active || reduceMotion) setPlaying(false);
   }, [active, reduceMotion, setPlaying]);
-  const props = { frame, dark, reduceMotion, active, yaw };
+  const props = {
+    frame,
+    dark,
+    reduceMotion,
+    active,
+    yaw,
+    onContextLost: handleRendererFailure,
+  };
   const fallback = <Fallback {...props} />;
   return (
     <div className="sculpture" data-active={active} ref={host}>
@@ -93,18 +109,20 @@ export function ScenePreview() {
         }}
         onPointerMove={(e) => {
           if (drag.current !== null) {
-            setYaw((y) =>
-              Math.max(-1, Math.min(1, y + (e.clientX - drag.current!) / 180)),
-            );
+            const delta = (e.clientX - drag.current) / 180;
+            setYaw((y) => Math.max(-1, Math.min(1, y + delta)));
             drag.current = e.clientX;
           }
         }}
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
+        onLostPointerCapture={() => {
+          drag.current = null;
+        }}
       >
         <div className="scene-halo" />
         {active && webgl && !reduceMotion ? (
-          <SceneBoundary fallback={fallback}>
+          <SceneBoundary fallback={fallback} onFailure={handleRendererFailure}>
             <Suspense fallback={fallback}>
               <Scene {...props} />
             </Suspense>

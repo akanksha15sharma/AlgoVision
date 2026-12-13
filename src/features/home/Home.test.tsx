@@ -137,3 +137,41 @@ it("keeps the skip link on the current HashRouter page and focuses the content",
     "A new dimension",
   );
 });
+
+it("uses each pointer movement delta and stops rotation after pointer capture is lost", () => {
+  home();
+  const stage = screen.getByRole("img", { name: /Three-dimensional/ });
+  Object.defineProperty(stage, "setPointerCapture", { value: vi.fn() });
+  const pointer = (type: string, clientX: number) =>
+    fireEvent(
+      stage,
+      Object.assign(new MouseEvent(type, { clientX, bubbles: true }), {
+        pointerId: 1,
+      }),
+    );
+  act(() => {
+    pointer("pointerdown", 100);
+    pointer("pointermove", 136);
+    pointer("pointermove", 172);
+  });
+  expect(
+    Number(
+      (
+        screen.getByRole("slider", {
+          name: "Rotate 3D illustration",
+        }) as HTMLInputElement
+      ).value,
+    ),
+  ).toBeCloseTo(0.4);
+  pointer("lostpointercapture", 172);
+  pointer("pointermove", 208);
+  expect(
+    Number(
+      (
+        screen.getByRole("slider", {
+          name: "Rotate 3D illustration",
+        }) as HTMLInputElement
+      ).value,
+    ),
+  ).toBeCloseTo(0.4);
+});

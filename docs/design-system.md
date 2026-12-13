@@ -20,10 +20,10 @@ Motion uses short, bounded page entrances and one-time viewport reveals. Cards l
 
 `visualAliases()` selects actual Three.js/R3F and Motion source only if the corresponding installed modules resolve. Offline source remains fully typed. Enhanced modules have a separate strict TypeScript configuration, checked whenever their libraries and types are installed. No stub types claim that unavailable third-party packages were validated.
 
-The WebGL renderer uses demand invalidation for interpolated height and rotation changes. Stable scenes stop rendering. Visibility and page-visibility checks stop demonstration timers and unmount the Canvas. Device pixel ratio is capped, geometry is simple, and the scene uses direct lighting without shadows or postprocessing.
+The WebGL renderer uses demand invalidation for interpolated height and rotation changes. Stable scenes stop rendering. Visibility and page-visibility checks stop demonstration timers and unmount the Canvas. Device pixel ratio is capped, geometry is simple, and the scene uses direct lighting without shadows or postprocessing. The perspective camera fits a conservative sculpture envelope across the full drag range and adjusts for portrait viewports. Context-loss listeners switch to the local fallback and are removed before disposal.
 
 A failed or unsupported WebGL context shows the CSS 3D illustration, and the illustration always remains usable with keyboard controls. Optional-package absence is visible in build output and documented in the README.
 
 ## Known verification limits
 
-The optional graphics packages are installed, and the enhanced integration passes full TypeScript checks and the production build. All 24 automated tests pass; UI tests use the local renderer. The sandbox still blocks local listening sockets and Chrome startup, so a real desktop/mobile browser pass, both renderers, live OS preference changes, and actual GPU performance remain part of the browser checklist.
+The optional graphics packages are installed, and the enhanced integration passes full TypeScript checks and the production build. The automated UI suite uses the local renderer; additional integration tests exercise actual R3F reconciliation, Three.js objects, camera projection math, and Motion, while substituting GPU drawing. The sandbox still blocks local listening sockets and Chrome startup, so a real desktop/mobile browser pass, both renderers, live OS preference changes, and actual GPU performance remain part of the browser checklist.

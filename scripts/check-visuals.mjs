@@ -7,8 +7,13 @@ if (features.three && features.motion && features.types) {
     ["node_modules/typescript/bin/tsc", "-p", "tsconfig.visuals.json"],
     { stdio: "inherit" },
   );
+  execFileSync(
+    process.execPath,
+    ["node_modules/typescript/bin/tsc", "-p", "tsconfig.visuals-tests.json"],
+    { stdio: "inherit" },
+  );
   console.log(
-    "Three.js, React Three Fiber, and Motion integrations typechecked.",
+    "Three.js, React Three Fiber, Motion, and renderer integration tests typechecked.",
   );
 } else {
   console.log(

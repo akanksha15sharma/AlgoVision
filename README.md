@@ -24,7 +24,7 @@ No account, backend, platform SDK, external models, remote textures, or runtime 
 
 Three.js, React Three Fiber, Motion, and Three.js types are declared as optional dependencies. Their actual implementations live in `src/features/visuals/enhanced/`.
 
-**Verification status:** the optional packages are installed locally. The actual Three.js/R3F/Motion integrations pass their full TypeScript checks and the production build, and all 24 automated tests pass. Real-browser layout and WebGL runtime verification remain blocked by sandbox restrictions. The local CSS 3D and Web Animations fallbacks are also covered by the automated UI tests.
+**Verification status:** the optional packages are installed locally. The actual Three.js/R3F/Motion integrations pass their full TypeScript checks and the production build, and the automated suite passes. Real-browser layout and WebGL runtime verification remain blocked by sandbox restrictions. The local CSS 3D and Web Animations fallbacks are also covered by the automated UI tests.
 
 With registry access, run:
 
@@ -66,14 +66,16 @@ Legacy root algorithm links such as `/#/?algorithm=Bubble%20Sort` redirect to th
 
 The OS reduced-motion setting and the visible effects toggle disable decorative motion. Algorithm playback is user-initiated. Both themes use shared semantic color tokens and persist locally; a small prepaint script applies the saved theme before React mounts.
 
-The WebGL scene is lazy-loaded only when visible, supported, and motion is enabled. It uses demand rendering, a pixel-ratio cap of 1.5, limited simple geometry, and no postprocessing, shadows, external textures, or models. It unmounts offscreen or in a hidden tab. The demo timer pauses when hidden; CSS ambient effects pause offscreen. Hover and background effects use transform and opacity. A WebGL error boundary and local dimensional illustration preserve the learning experience when graphics fail.
+The WebGL scene is lazy-loaded only when visible, supported, and motion is enabled. Its camera fits both portrait and desktop viewports. Context loss switches to the local dimensional fallback, and WebGL capability is probed once per mounted preview. It uses demand rendering, a pixel-ratio cap of 1.5, limited simple geometry, and no postprocessing, shadows, external textures, or models. It unmounts offscreen or in a hidden tab. The demo timer pauses when hidden; CSS ambient effects pause offscreen. Hover and background effects use transform and opacity. A WebGL error boundary and local dimensional illustration preserve the learning experience when graphics fail.
 
 Navigation includes a mobile menu, skip link, visible focus states, accessible theme/effects controls, and keyboard scene rotation. Large arrays and code panes scroll within their own regions.
 
 ## Verification
 
-Automated engine, playback, DOM interaction, theme, reduced-motion, and navigation tests are provided. `npm run typecheck` checks application and test TypeScript; `npm run build` produces `dist/`.
+Automated engine, playback, DOM interaction, theme, reduced-motion, and navigation tests are provided. When the optional packages are installed, integration tests reconcile the real R3F/Three.js scene and run the real Motion React renderer. Only GPU drawing is substituted; tests check material colors, height interpolation, rotation, portrait/desktop frustums, context loss, and listener cleanup. `npm run typecheck` checks application and test TypeScript; `npm run build` produces `dist/`.
 
 Real-browser verification is unavailable in this sandbox: local server listening sockets and Chrome startup operations were denied. jsdom tests do not verify actual layout or WebGL. See [the browser checklist](docs/browser-checklist.md) for desktop, mobile, theme, motion, and WebGL checks.
 
 See [the architecture, roadmap, and interview walkthrough](docs/architecture.md) and [the visual system notes](docs/design-system.md).
+
+See [the renderer verification report](docs/verification.md) for evidence and remaining browser/push limitations.
