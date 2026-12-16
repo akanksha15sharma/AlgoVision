@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { sortAlgorithms, searchAlgorithms, type Algorithm } from '../algorithms/engine';
 import { definitions } from '../algorithms/catalog';
 import { usePlayback } from '../algorithms/usePlayback';
@@ -10,8 +10,6 @@ import { colors, LiveChart, MetricBars } from './Charts';
 export default function ComparisonStudio() {
     const [category, setCategory] = useState<Category>('sorting'), [selected, setSelected] = useState<Algorithm[]>(['Bubble Sort', 'Merge Sort']), [input, setInput] = useState(presets.mixed.join(', ')), [preset, setPreset] = useState('mixed'), [target, setTarget] = useState('42'), [session, setSession] = useState(() => createSession('sorting', [...presets.mixed], ['Bubble Sort', 'Merge Sort'])), [speed, setSpeed] = useState(1), [view, setView] = useState<'2d' | '3d'>('2d'), [metric, setMetric] = useState<Metric>('comparisons'), [error, setError] = useState('');
     const { step, playing, setStep, setPlaying } = usePlayback(session.ticks, speed), last = step === session.ticks.length - 1, available = category === 'sorting' ? sortAlgorithms : searchAlgorithms;
-    useEffect(() => { const pause = () => { if (document.hidden)
-        setPlaying(false); }; document.addEventListener('visibilitychange', pause); return () => document.removeEventListener('visibilitychange', pause); }, [setPlaying]);
     return <div className="comparison-studio network-lab">
     <InteractiveBackdrop />
     <div className="page-heading">

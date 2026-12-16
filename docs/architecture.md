@@ -4,7 +4,7 @@
 
 The engine is independent of React and can run in a worker later. Every Frame contains values and stable item IDs, active/settled/excluded indices, counters, an operation kind, a message, a code line, and optional range, pivot, or merge-buffer data. React selects a frame and renders it. Cleanup in the playback effect prevents stale intervals. Learning progress and appearance preferences are persisted independently. UI primitives have typed variants; visual styles and responsive rules remain centralized.
 
-App.tsx owns the navigation shell. Routed learning pages are composed in app/pages.tsx; the interactive workspace and playback hook live with the algorithm feature. ArrayChart is a reusable presentation component. As the catalog grows, split each learning page into its own feature module. HashRouter keeps deployment entirely static. There are no API keys, backend calls, or server state.
+App.tsx owns the navigation shell. Each studio is a feature module behind a cached Suspense import in app/routes.ts; the shared playback hook lives with the algorithm feature. ArrayChart is a reusable presentation component. BrowserRouter uses clean URLs with Vercel static rewrites, and legacy hash bookmarks migrate before React mounts. Build-time route metadata shells support canonical and social tags without a backend. There are no API keys, backend calls, or server state.
 
 ## Development roadmap
 

@@ -1,95 +1,164 @@
 # AlgoVision
 
-A standalone DSA learning studio built with React, TypeScript, Vite, Tailwind CSS, owned shadcn-style primitives, React Router, and Zustand. The redesigned experience includes an editorial landing page, dimensional algorithm illustrations, an interactive sorting demo, themed learning tools, and device-local progress. Every algorithm has a synchronized 2D/3D playground.
+**An interactive DSA learning studio built for understanding, practice, and interview preparation.**
 
-## Run locally
+AlgoVision turns algorithm execution into reversible 2D and 3D walkthroughs. Explore data structures, compare algorithms on identical inputs, trace recursion and DP, and practice with explanations and device-local progress. It is a standalone frontend: no backend, account, API key, runtime CDN, or Sites dependency.
 
-Requires Node.js 22.12 or newer and npm.
+![AlgoVision social artwork: interactive algorithms, comparison, and practice](public/social-preview.png)
+
+*Original brand/social artwork, not a screenshot of the application.*
+
+## Features
+
+| Studio | What you can do |
+| --- | --- |
+| Algorithm playground | Bubble, Selection, Insertion, Merge, Quick, and Heap Sort; Linear and Binary Search. Customize inputs, seek forward/backward, inspect code, explanations, ranges, and operation counts. |
+| Data Structures Lab | Arrays, singly/doubly/circular linked lists, stacks, queues, circular queues, and deques. Explore insertion, removal, lookup, traversal, boundary cases, and pointer updates. |
+| Trees & Graphs Lab | Binary trees, BST insertion/deletion, inorder/preorder/postorder/level-order, BFS, DFS, and Dijkstra. Supply nodes and directed/undirected weighted edges. |
+| Recursion & DP Lab | Factorial, Fibonacci, subsets, permutations, N-Queens, climbing stairs, 0/1 knapsack, coin change, and LCS. Follow call stacks, choices, solution boards, dependencies, and reconstructed results. |
+| Comparison Studio | Run 2–4 sorts side by side, or compare both searches. One timeline drives every panel, live charts, counters, and complexity summaries; completed algorithms hold their final state. |
+| Practice Zone | 36 questions across nine topics: MCQs, JavaScript output prediction, complexity, and short-answer challenges. Use hints, explanations, bookmarks, guided retries, and scored quizzes. |
+| Roadmap & dashboard | Nine reversible milestones, topic mastery, first-attempt accuracy, quiz history, bookmarks, and personalized next-step recommendations. |
+| Interview studio | Explain invariants, complexity, edge cases, architecture, and implementation tradeoffs with a concrete dry run. |
+
+Both themes, responsive layouts, keyboard controls, OS reduced-motion support, and a decorative-effects toggle are shared across the app. The enhanced renderer uses Three.js/R3F with camera rotation, zoom, generated labels, studio lighting, and bounded soft shadows. An SVG/CSS dimensional fallback preserves the learning tools when WebGL is unavailable.
+
+## Tech stack
+
+- **Application:** React 19, TypeScript, Vite 8, React Router.
+- **UI:** Tailwind CSS 4, owned Radix-based shadcn-style primitives, Lucide icons, semantic CSS tokens.
+- **Graphics and motion:** Three.js, React Three Fiber, Motion; optional package detection and local fallbacks.
+- **State:** Zustand; localStorage persistence with validation and storage-failure recovery.
+- **Testing:** Vitest, React Testing Library, jsdom, real Three.js/R3F scene tests, and Node deployment checks.
+- **Deployment:** Vercel static output, clean routes, generated route metadata, sitemap, robots rules, and cached hashed assets.
+
+## Installation
+
+Use the latest **Node.js 22 LTS** (22.12 or newer within 22.x), with npm. `.nvmrc` and `package.json` select Node 22.
 
 ```sh
-npm ci
+git clone https://github.com/akanksha15sharma/AlgoVision.git
+cd AlgoVision
+nvm use                       # optional, if using nvm
+npm ci --include=optional
 npm run dev
 ```
 
+Open the URL printed by Vite. No environment files are needed for local use. Keep `package-lock.json` for reproducible installs. Graphics packages are optional for the core application; `npm run build:3d` explicitly requires the enhanced renderer and fails if its packages or checks are unavailable.
+
 ```sh
-npm test
+npm test -- --maxWorkers=2
+npm run test:deployment
 npm run typecheck
 npm run build
+npm run verify:production
 npm run preview
 ```
 
-No account, backend, platform SDK, external models, remote textures, or runtime CDN is required. The core learning tools work without WebGL.
+`npm run preview` serves the built application; it is not the production hosting service. For a deployment-equivalent graphics check, use `npm run build:vercel`.
 
-## Algorithms and controls
+## Usage guide
 
-The library includes **Bubble, Selection, Insertion, Merge, Quick, and Heap Sort**, plus **Linear and Binary Search**. Each has:
+1. **Explore:** open the playground, choose an algorithm, and apply a custom array. Play or step, adjust speed, seek backward, switch 2D/3D without losing the frame, and rotate/zoom the camera.
+2. **Compare:** select 2–4 sorting algorithms and a preset or custom array, then build the comparison. Both searches receive the same ascending array and target. Preparation is excluded from search counters.
+3. **Build structures:** choose a structure, prepare an operation, and step through the result. Finish the current trace before preparing the next operation, or reset with custom values.
+4. **Trace networks:** use BST insertion-order values or binary-tree level-order values with `null` gaps. Graph edges use `from to weight`, separated by lines or semicolons. Dijkstra requires nonnegative weights.
+5. **Recurse and reuse:** choose one of nine algorithms, build a walkthrough, inspect stack/choice/table state, and reconstruct a result. Input limits keep complete traces responsive.
+6. **Practice:** filter by topic/format, submit an answer, and read the explanation. A topic quiz has four questions; a mixed quiz has five. Hints are recorded separately from scores.
+7. **Track:** bookmark questions, complete roadmap milestones, and visit Progress. Solved status means ever correct; first-attempt accuracy does not improve through retries. Quiz history retains the latest 50 completed quizzes.
 
-- A 2D/3D toggle that preserves the current execution frame and playback.
-- Animated identity-preserving 3D bars, smooth swap paths, glowing comparison/pivot/settled states, and readable value/index labels.
-- Pointer and keyboard camera rotation, zoom, and camera reset.
-- Play/pause, forward/reverse stepping, speed control, seek timeline, replay, and reset.
-- Custom arrays and randomization: 3–24 integers from 1 to 100. Searches include a validated target field.
-- Synchronized executable JavaScript excerpts, explanations, comparison/swap/value-write counts, working ranges, and complexity analysis.
-- Merge Sort's auxiliary buffer and copy-back stages; Quick Sort pivot partitions; Heap Sort's heap-build and extraction stages.
-
-See [algorithm variants, counters, and complexity](docs/algorithms.md).
-
-## Enhanced 3D and motion
-
-Three.js, React Three Fiber, Motion, and Three.js types are declared as optional dependencies. Their actual implementations live in `src/features/visuals/enhanced/`.
-
-**Verification status:** the optional packages are installed locally. The actual Three.js/R3F/Motion integrations pass their full TypeScript checks and the production build, and the automated suite passes. Real-browser layout and WebGL runtime verification remain blocked by sandbox restrictions. The local CSS 3D and Web Animations fallbacks are also covered by the automated UI tests.
-
-With registry access, run:
-
-```sh
-npm run setup:3d
-npm run typecheck
-npm test
-npm run build
-```
-
-`setup:3d` explicitly installs the pinned optional packages and checks their TypeScript integration. Restart Vite after installation. Vite selects the enhanced modules automatically when the packages are available; no CDN or network loading occurs at runtime. The lockfile should be retained after online installation so the enhanced dependency graph is reproducible.
-
-The normal build prints which renderer is available. Enhanced code is additionally typechecked when all optional packages are present; the offline application does not pretend that the WebGL integration has been verified.
-
-## Architecture
-
-- `src/app`: shared navigation, footer, routing, library, learning path, and interview studio.
-- `src/features/home`: detailed landing page and interaction tests.
-- `src/features/algorithms`: typed algorithm catalog/code, pure execution engine, identity-preserving immutable frames, workspace, playback hook, and tests.
-- `src/features/visuals`: renderer contract, interactive demonstration, WebGL error boundary, and enhanced/offline renderer implementations.
-- `src/components`: reusable array chart, isometric SVG illustrations, scroll reveals, and UI primitives.
-- `src/lib/appearance.tsx`: light/dark/system preference, effects toggle, OS motion preference, and appearance persistence.
-- `src/stores`: browser-local learning progress, stored separately from appearance preferences.
-- `scripts/visual-features.mjs`: build-time capability detection and renderer aliases.
-
-The learning loop is **validated input → pure algorithm → immutable frames → playback state → React view**. The homepage demonstration reuses the same engine and playback hook. Visual effects never determine algorithm correctness.
+Sorting/search arrays accept 3–24 integers from 1 to 100. Each other lab displays its own limits and conventions. Challenges use numeric/sequence answers; arbitrary submitted code is not executed. Operation counts and visualization steps are educational measures, not CPU benchmarks.
 
 ## Routes
 
-- `/#/`: landing page.
-- `/#/visualizer`: complete interactive playground; supports `?algorithm=Binary%20Search`.
-- `/#/library`: searchable catalog with sorting/searching categories.
-- `/#/roadmap`: saved learning progress.
-- `/#/guide`: interview workflow and project explanation.
+| Path | Page |
+| --- | --- |
+| `/` | Overview and interactive demo |
+| `/visualizer?algorithm=Merge%20Sort` | Algorithm playground |
+| `/structures` | Data Structures Lab |
+| `/networks` | Trees & Graphs Lab |
+| `/recursion` | Recursion, Backtracking & DP Lab |
+| `/compare` | Algorithm Comparison Studio |
+| `/practice?topic=dp` | Practice Zone |
+| `/dashboard` | Device-local progress dashboard |
+| `/roadmap` | Structured DSA roadmap |
+| `/library` | Searchable algorithm library |
+| `/guide` | Interview preparation |
 
-Legacy root algorithm links such as `/#/?algorithm=Bubble%20Sort` redirect to the playground. Hash routing works on static hosting without rewrites.
+Production uses clean browser-history routes. Old bookmarks such as `/#/visualizer?algorithm=Binary%20Search` migrate to their clean equivalent. Root `?algorithm=` links still redirect to the playground. Direct-route refreshes are handled by `vercel.json`.
 
-## Accessibility and performance
+## Architecture
 
-The OS reduced-motion setting and the visible effects toggle disable decorative motion. Algorithm playback is user-initiated. Both themes use shared semantic color tokens and persist locally; a small prepaint script applies the saved theme before React mounts.
+```text
+src/
+  app/                  Navigation, cached route imports, boundaries, metadata
+  features/
+    algorithms/         Pure sorting/search traces, catalog, shared playback
+    structures/         Structure models, operation traces, visual layout
+    networks/           Tree/BST/graph engines and visual adapter
+    recursion/          Recursion/backtracking/DP traces and tables
+    comparison/         Shared timeline, metrics, charts and summaries
+    practice/           Typed question bank, grading, quizzes, persisted progress
+    visuals/            Renderer contracts, capability checks, enhanced/fallback views
+    home/               Landing page and demonstration
+  components/           Reusable charts, illustrations, buttons and reveals
+  lib/                  Appearance preferences and resilient storage
+  stores/               Existing algorithm exploration progress
+scripts/                Graphics detection, metadata generation, deployment checks
+public/                 Versioned favicon, touch icon and social image
+```
 
-The WebGL scene is lazy-loaded only when visible, supported, and motion is enabled. Its camera fits both portrait and desktop viewports. Context loss switches to the local dimensional fallback, and WebGL capability is probed once per mounted preview. It uses demand rendering, a pixel-ratio cap of 1.5, simple geometry, one bounded 1024-pixel soft-shadow map, and no postprocessing or external textures or models. Shared physical bar materials, warm key lighting, cool fill lighting, and emissive accents provide depth. It unmounts offscreen or in a hidden tab. The demo timer pauses when hidden; CSS ambient effects pause offscreen. Hover and background effects use transform and opacity. A WebGL error boundary and local dimensional illustration preserve the learning experience when graphics fail.
+```mermaid
+flowchart LR
+  A[Validated input] --> B[Pure execution engine]
+  B --> C[Immutable trace snapshots]
+  C --> D[Shared playback index]
+  D --> E[2D or 3D view]
+  D --> F[Code, counters and explanations]
+  G[Practice answers] --> H[Validated local progress]
+  H --> I[Dashboard and roadmap]
+```
 
-Navigation includes a mobile menu, skip link, visible focus states, accessible theme/effects controls, and keyboard scene rotation. Large arrays and code panes scroll within their own regions.
+Renderers never decide algorithm correctness. Stable IDs preserve duplicate-value identity during swaps. Pages load on demand; WebGL loads only for a supported, visible scene. Demand rendering, a 1.5 DPR cap, reusable connection buffers, and hidden-tab pausing limit rendering work. Error boundaries provide recovery for page or graphics failures.
 
-## Verification
+Progress stays in this browser/origin. Different domains, incognito windows, or clearing browser data do not share it. There is no account sync. Appearance, algorithm exploration, and practice history use separate storage keys.
 
-Automated engine, playback, DOM interaction, theme, reduced-motion, and navigation tests are provided. When the optional packages are installed, integration tests reconcile the real R3F/Three.js scene and run the real Motion React renderer. Only GPU drawing is substituted; tests check material colors, identity-preserving swap interpolation, buffer rendering, camera orbit/zoom, portrait/desktop frustums for 3–24 values, context loss, and listener cleanup. `npm run typecheck` checks application and test TypeScript; `npm run build` produces `dist/`.
+## Deploy to Vercel
 
-Real-browser verification is unavailable in this sandbox: local server listening sockets and Chrome startup operations were denied. jsdom tests do not verify actual layout or WebGL. See [the browser checklist](docs/browser-checklist.md) for desktop, mobile, theme, motion, and WebGL checks.
+1. Push the complete local revision to your GitHub repository.
+2. Import the repository into Vercel and choose its root directory. Use **Vite**, **Node.js 22.x**, and the checked-in settings: install `npm ci --include=optional`, build `npm run build:vercel`, output `dist`.
+3. Enable access to Vercel system environment variables. The build uses `VERCEL_PROJECT_PRODUCTION_URL` to generate absolute canonical, sitemap, and social-image URLs. Alternatively set the public build setting `SITE_URL` to your production HTTPS origin, without a path. Do not commit environment files.
+4. Deploy, then open and refresh each route, test a custom array, finish a quiz, reload saved progress, and verify 3D/fallback behavior on desktop and mobile.
+5. Put the **actual verified production URL** and GitHub repository on your resume. This README deliberately does not invent a live URL.
 
-See [the architecture, roadmap, and interview walkthrough](docs/architecture.md) and [the visual system notes](docs/design-system.md).
+Vercel previews and builds without a production origin are `noindex`. `/dashboard` is always marked noindex and excluded from the sitemap. The build emits route-specific HTML **metadata shells**, not server-rendered interactive content; JavaScript is still required. Unknown routes use the app’s not-found shell (an SPA rewrite, not an HTTP 404 response).
 
-See [the renderer verification report](docs/verification.md) for evidence and remaining browser/push limitations.
+See [deployment and release checks](docs/deployment.md). Configuration follows [Vercel’s Vite SPA guidance](https://vercel.com/docs/frameworks/frontend/vite) and [production-domain environment variable documentation](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_project_production_url).
+
+## Screenshots and verification status
+
+Real application screenshots are **pending**. This environment denies local listening sockets and Chrome startup, so no desktop/mobile screenshot or live GPU check is claimed. The header image is original social artwork. [Screenshot capture instructions](docs/screenshots/README.md) list the exact pages and states to capture in an unrestricted browser; add those real captures before sharing a visual portfolio.
+
+**Verified in this checkout:** 292 application tests, six deployment-metadata tests, TypeScript checks, the enhanced Vercel production build, and artifact checks for all 11 routes.
+
+Automated checks cover algorithm correctness and invariants, all routes, interaction flows, input errors, shared playback, quizzes, persistence, theme/reduced motion, camera math, graphics recovery, and static production artifacts. Renderer tests use real Three.js/R3F objects while substituting GPU drawing. The large optional Three.js chunk still produces a size advisory; real device frame rates remain unmeasured.
+
+## Placement and interview talking points
+
+- Built a typed frontend learning platform with pure immutable execution traces and synchronized 2D/3D playback across sorting, searching, structures, trees, graphs, recursion, and DP.
+- Implemented side-by-side algorithm comparison with live operation charts, custom datasets, and explanations of fair comparison and complexity tradeoffs.
+- Added a 36-question practice bank, scored quizzes, bookmarks, a structured roadmap, and validated local progress with first-attempt accuracy.
+- Separated algorithm state from rendering, split routes on demand, optimized reusable 3D connection buffers, and tested recovery when graphics or storage fail.
+
+Explain why bounded precomputed traces simplify reverse seeking, why operation counts differ from wall-clock timing, and how checkpoints/generators/workers could scale beyond the educational input limits. Do not claim measured traffic, GPU benchmarks, or a live deployment until verified.
+
+## Project notes
+
+- [Architecture and interview walkthrough](docs/architecture.md)
+- [Algorithm variants and operation counters](docs/algorithms.md)
+- [Comparison Studio](docs/comparison-studio.md)
+- [Recursion and DP](docs/recursion-lab.md)
+- [Practice and progress semantics](docs/practice-zone.md)
+- [Visual system](docs/design-system.md)
+- [Quality audit](docs/quality-audit.md)
+- [Browser checklist](docs/browser-checklist.md)

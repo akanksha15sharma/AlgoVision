@@ -1,0 +1,13 @@
+{
+  "/": {"title":"AlgoVision — Interactive DSA Visualizer & Practice","description":"Learn data structures and algorithms with interactive 2D and 3D visualizations, synchronized comparisons, recursion trees, DP tables, and guided practice.","index":true},
+  "/visualizer": {"title":"Algorithm Playground — AlgoVision","description":"Explore six sorting algorithms and linear and binary search with animated 2D/3D bars, playback, code highlighting, operation counters, and complexity analysis.","index":true},
+  "/structures": {"title":"Data Structures Lab — AlgoVision","description":"Build arrays, linked lists, stacks, queues, circular queues, and deques with interactive operations, pointer diagrams, and step-by-step explanations.","index":true},
+  "/networks": {"title":"Trees and Graphs Lab — AlgoVision","description":"Visualize binary trees, BST insertion and deletion, traversals, BFS, DFS, and Dijkstra with custom nodes and weighted edges in 2D and 3D.","index":true},
+  "/recursion": {"title":"Recursion and DP Lab — AlgoVision","description":"Trace factorial, Fibonacci, subsets, permutations, N-Queens, stairs, knapsack, coin change, and LCS using call stacks, search trees, and DP tables.","index":true},
+  "/compare": {"title":"Algorithm Comparison Studio — AlgoVision","description":"Run algorithms side by side on identical inputs. Compare live steps, comparisons, swaps, writes, and complexity with synchronized playback.","index":true},
+  "/practice": {"title":"Practice Zone — AlgoVision","description":"Practice 36 DSA questions across nine topics with code output predictions, complexity questions, challenges, hints, quizzes, and detailed explanations.","index":true},
+  "/dashboard": {"title":"Your Progress — AlgoVision","description":"Review your device-local learning progress, quiz scores, bookmarks, topic mastery, and personalized next steps.","index":false},
+  "/roadmap": {"title":"DSA Learning Roadmap — AlgoVision","description":"Follow nine milestones from arrays and linked lists to trees, graphs, backtracking, and dynamic programming. Explore, practice, and track completion.","index":true},
+  "/library": {"title":"Algorithm Library — AlgoVision","description":"Browse sorting and searching algorithms, compare their complexity and stability, and open interactive algorithm walkthroughs.","index":true},
+  "/guide": {"title":"Interview Studio — AlgoVision","description":"Prepare to explain DSA invariants, complexity, edge cases, algorithm traces, and frontend architecture in placement interviews.","index":true}
+}

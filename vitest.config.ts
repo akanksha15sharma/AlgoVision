@@ -38,6 +38,7 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     exclude: [
       ...configDefaults.exclude,
+      "scripts/**", // Node deployment tests run through test:deployment.
       ...(visualFeatures().three && visualFeatures().motion
         ? []
         : ["src/features/visuals/integration/**"]),

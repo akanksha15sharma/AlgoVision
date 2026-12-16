@@ -1,3 +1,6 @@
+import {beforeAll} from "vitest";
+import {preloadPages} from "../../app/routes";
+beforeAll(async()=>{await preloadPages();});
 import {
   act,
   cleanup,

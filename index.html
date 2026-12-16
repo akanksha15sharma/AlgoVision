@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Understand algorithms one step at a time with AlgoVision."
-    />
+    <!-- PAGE_METADATA -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#1c3044" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#152131" />
+    <meta name="color-scheme" content="light dark" />
     <script>
       try {
         const appearance = JSON.parse(
@@ -27,9 +27,9 @@
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
       } catch {}
     </script>
-    <title>AlgoVision — See algorithms differently</title>
   </head>
   <body>
+    <noscript>AlgoVision uses JavaScript for interactive DSA visualizations, quizzes, and device-local progress. Enable JavaScript to open the learning studios.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

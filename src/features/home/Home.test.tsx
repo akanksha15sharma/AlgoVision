@@ -1,3 +1,6 @@
+import {beforeAll} from "vitest";
+import {preloadPages} from "../../app/routes";
+beforeAll(async()=>{await preloadPages();});
 import {
   act,
   cleanup,
@@ -129,7 +132,7 @@ it("opens FAQ answers and routes mobile navigation", () => {
   ).toBeInTheDocument();
 });
 
-it("keeps the skip link on the current HashRouter page and focuses the content", () => {
+it("keeps the skip link on the current page and focuses the content", () => {
   home();
   fireEvent.click(screen.getByRole("link", { name: "Skip to content" }));
   expect(screen.getByRole("main")).toHaveFocus();

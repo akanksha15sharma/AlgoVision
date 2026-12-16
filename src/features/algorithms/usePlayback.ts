@@ -47,8 +47,13 @@ export function usePlayback<T>(frames: T[], speed: number) {
       })),
     [frames],
   );
+  useEffect(()=>{
+    const pause=()=>{if(document.hidden)setPlaying(false);};
+    document.addEventListener("visibilitychange",pause);
+    return()=>document.removeEventListener("visibilitychange",pause);
+  },[setPlaying]);
   useEffect(() => {
-    if (!current.playing) return;
+    if (!current.playing || document.hidden) return;
     const timer = setInterval(
       () =>
         setState((s) => {
@@ -56,7 +61,7 @@ export function usePlayback<T>(frames: T[], speed: number) {
           const index = Math.min(s.index + 1, frames.length - 1);
           return { ...s, index, playing: index < frames.length - 1 };
         }),
-      650 / speed,
+      650 / (Number.isFinite(speed) && speed > 0 ? speed : 1),
     );
     return () => clearInterval(timer);
   }, [current.playing, frames, speed]);

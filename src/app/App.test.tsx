@@ -1,3 +1,6 @@
+import {beforeAll} from "vitest";
+import {preloadPages} from "./routes";
+beforeAll(async()=>{await preloadPages();});
 import { fireEvent, render, screen, cleanup } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { MemoryRouter } from "react-router";

@@ -1,5 +1,7 @@
 # Enhanced-renderer verification
 
+Historical renderer implementation notes. See [the current quality audit](quality-audit.md) and [deployment checks](deployment.md) for the expanded application and current release workflow.
+
 ## Scope and environment
 
 Three.js 0.175.0, React Three Fiber 9.1.2, and Motion 12.6.2 are installed and selected by the production build. This project remains a standalone frontend application.
@@ -27,7 +29,7 @@ The sandbox denies Vite's `127.0.0.1:5173` listening socket (`EPERM`) and Chrome
 
 ## Commands
 
-The latest full run passed 89 tests across ten suites, application/test/enhanced integration type checks, and the enhanced production build. The seeded trace-invariant test has an explicit 15-second budget to accommodate its assertion volume under parallel CI load.
+The renderer-refinement run at that stage passed 89 tests across ten suites, application/test/enhanced integration type checks, and the enhanced production build. The seeded trace-invariant test has an explicit 15-second budget to accommodate its assertion volume under parallel CI load.
 
 ```sh
 npm test

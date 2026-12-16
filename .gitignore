@@ -38,3 +38,6 @@ secrets.json
 secrets.*
 .npmrc
 .netrc
+
+# Vercel local project links and deployment state
+.vercel/

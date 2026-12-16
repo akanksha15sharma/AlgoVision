@@ -105,7 +105,7 @@ export function ScenePreview() {
         aria-label={`Three-dimensional Bubble Sort illustration. ${frame.message}`}
         onPointerDown={(e) => {
           drag.current = e.clientX;
-          e.currentTarget.setPointerCapture(e.pointerId);
+          e.currentTarget.setPointerCapture?.(e.pointerId);
         }}
         onPointerMove={(e) => {
           if (drag.current !== null) {

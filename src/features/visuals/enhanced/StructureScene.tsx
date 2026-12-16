@@ -6,10 +6,11 @@ import { layout, type VisualNode, type Point } from "../../structures/layout";
 import { StudioLighting } from "./StudioLighting";
 import { ValueLabel } from "./ValueLabel";
 import { SoftHalo } from "./SoftHalo";
+import { createPointerGeometry } from "./pointerGeometry";
 import { fitPerspectiveBounds } from "./camera";
 function Node({node,dark,reduceMotion,duration}:{node:VisualNode;dark:boolean;reduceMotion:boolean;duration:number}) {
-  const ref=useRef<THREE.Group>(null), invalidate=useThree(s=>s.invalidate), target=new THREE.Vector3(...node.position), initial=useRef(node.position);
-  useEffect(()=>{invalidate();},[node.position.join(),node.active,invalidate]);
+  const ref=useRef<THREE.Group>(null), invalidate=useThree(s=>s.invalidate), target=useMemo(()=>new THREE.Vector3(...node.position),[...node.position]), initial=useRef(node.position);
+  useEffect(()=>{invalidate();},[target,node.active,node.tone,node.floating,dark,invalidate]);
   useFrame((_,delta)=>{if(!ref.current)return;const alpha=reduceMotion?1:1-Math.exp(-9*Math.min(delta,0.05)/Math.max(0.3,duration*2));ref.current.position.lerp(target,alpha);if(ref.current.position.distanceTo(target)>.001)invalidate();else ref.current.position.copy(target);},-1);
   const color=node.tone==="dependency"?"#b6a3f5":node.active?"#ffc783":node.floating?"#7be4cf":"#a29cf3";
   return <group ref={ref} name={`lab-node-${node.id}`} position={initial.current}>
@@ -20,22 +21,23 @@ function Node({node,dark,reduceMotion,duration}:{node:VisualNode;dark:boolean;re
 }
 function Pointer({from,to,reverse,wrap,active,directed=true}:{from:number;to:number;reverse:boolean;wrap:boolean;active?:boolean;directed?:boolean}) {
   const {scene}=useThree(), cone=useRef<THREE.Mesh>(null);
-  const line=useMemo(()=>new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:active?"#ffca7c":reverse?"#e0a272":"#7bb8ca",transparent:true,opacity:0.9})),[reverse,active]);
-  useEffect(()=>()=>{line.geometry.dispose();line.material.dispose();},[line]);
+  const path=useMemo(()=>createPointerGeometry(from===to,reverse,wrap),[from,to,reverse,wrap]);
+  const line=useMemo(()=>new THREE.Line(path.geometry,new THREE.LineBasicMaterial({transparent:true,opacity:.9})),[path]);
+  const color=active?"#ffca7c":reverse?"#e0a272":"#7bb8ca";
+  useLayoutEffect(()=>{line.material.color.set(color);},[line,color]);
+  useEffect(()=>()=>{path.geometry.dispose();line.material.dispose();},[path,line]);
+  const nodes=useRef<{a:THREE.Object3D;b:THREE.Object3D}|null>(null);
   useFrame(()=>{
-    const a=scene.getObjectByName(`lab-node-${from}`),b=scene.getObjectByName(`lab-node-${to}`);if(!a||!b||!cone.current)return;
-    const start=a.position.clone(),end=b.position.clone(),direction=end.clone().sub(start).normalize();
-    start.addScaledVector(direction,0.57);end.addScaledVector(direction,-0.62);
-    const offset=reverse?-0.21:0.21;start.y+=offset;end.y+=offset;
-    let curve:THREE.CatmullRomCurve3;
-    if(from===to) curve=new THREE.CatmullRomCurve3([start.clone().add(new THREE.Vector3(.5,0,0)),start.clone().add(new THREE.Vector3(1,0,-1)),end.clone().add(new THREE.Vector3(-1,0,-1)),end.clone().add(new THREE.Vector3(-.5,0,0))]);
-    else {const mid=start.clone().lerp(end,.5);mid.y+=wrap?0.9:0.12;mid.z+=reverse?-.17:.17;curve=new THREE.CatmullRomCurve3([start,mid,end]);}
-    line.geometry.setFromPoints(curve.getPoints(20));cone.current.position.copy(curve.getPoint(1));cone.current.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),curve.getTangent(1).normalize());
+    if(!nodes.current?.a.parent||!nodes.current.b.parent){const a=scene.getObjectByName(`lab-node-${from}`),b=scene.getObjectByName(`lab-node-${to}`);nodes.current=a&&b?{a,b}:null;}
+    if(!nodes.current||!cone.current)return;
+    if(path.update(nodes.current.a.position,nodes.current.b.position)){
+      cone.current.position.copy(path.tip);cone.current.quaternion.copy(path.rotation);
+    }
   });
   return <group name={`${reverse?"prev":"next"}-${from}-${to}`}><primitive object={line}/><mesh ref={cone} visible={directed}><coneGeometry args={[.085,.22,8]}/><meshBasicMaterial color={active?"#ffca7c":reverse?"#e0a272":"#7bb8ca"}/></mesh></group>;
 }
 export function StructureSculpture(props:LabSceneProps) {
-  const {nodes,edges,slots}=layout(props.frame);
+  const {nodes,edges,slots}=useMemo(()=>layout(props.frame),[props.frame]);
   return <group name="structure-sculpture">
     {slots.map(s=><mesh key={`slot-${s.slot}`} position={[s.position[0],s.position[1]-.42,s.position[2]]} receiveShadow><boxGeometry args={[1.15,.12,1]}/><meshStandardMaterial color={props.dark?"#344564":"#ccd8e8"} transparent opacity={.7}/></mesh>)}
     {nodes.map(n=><Node key={n.id} node={n} dark={props.dark} reduceMotion={props.reduceMotion} duration={props.duration}/>)}

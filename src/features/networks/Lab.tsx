@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { code, graph, tree, ready, run, type Network, type Algorithm } from './engine';
 import { visualFrame } from './adapter';
 import { StructureView } from '../structures/StructureView';
@@ -11,8 +11,6 @@ function Workbench({ kind }: {
     const isGraph = kind === 'graph', operations: Algorithm[] = isGraph ? ['bfs', 'dfs', 'dijkstra'] : kind === 'bst' ? ['insert', 'delete', 'inorder', 'preorder', 'postorder', 'level'] : ['inorder', 'preorder', 'postorder', 'level'];
     const [nodes, setNodes] = useState(isGraph ? '0,1,2,3,4' : '40,20,60,10,30,50,70'), [edges, setEdges] = useState('0 1 4; 0 2 1; 2 1 2; 1 3 1; 2 3 5; 3 4 3'), [directed, setDirected] = useState(false), [trace, setTrace] = useState(() => ready(isGraph ? graph('0,1,2,3,4', '0 1 4;0 2 1;2 1 2;1 3 1;2 3 5;3 4 3', false) : tree(kind, '40,20,60,10,30,50,70'))), [algorithm, setAlgorithm] = useState<Algorithm>(isGraph ? 'bfs' : 'inorder'), [value, setValue] = useState('25'), [start, setStart] = useState('0'), [view, setView] = useState<'2d' | '3d'>('2d'), [speed, setSpeed] = useState(1), [error, setError] = useState('');
     const { step, playing, setStep, setPlaying } = usePlayback(trace, speed), frame = trace[step], done = step === trace.length - 1;
-    useEffect(() => { const pause = () => { if (document.hidden)
-        setPlaying(false); }; document.addEventListener('visibilitychange', pause); return () => document.removeEventListener('visibilitychange', pause); }, [setPlaying]);
     const edit = algorithm === 'insert' || algorithm === 'delete', time = edit ? 'O(h), worst O(n)' : algorithm === 'dijkstra' ? 'O(V² log V + E)' : 'O(V + E)', space = edit ? 'O(h)' : 'O(V)';
     return <div className="lab-workbench"><section className="panel"><div className="lab-toolbar"><label>Algorithm<select aria-label="Network algorithm" disabled={!done} value={algorithm} onChange={e => { setAlgorithm(e.target.value as Algorithm); setTrace(ready(trace.at(-1)!.model)); }}>{operations.map(op => <option key={op} value={op}>{({ level: 'Level-order', bfs: 'BFS', dfs: 'DFS', dijkstra: 'Dijkstra', insert: 'BST insertion', delete: 'BST deletion' } as Partial<Record<Algorithm, string>>)[op] ?? op}</option>)}</select></label>{edit && <label>Value<input aria-label="BST value" type="number" value={value} onChange={e => setValue(e.target.value)}/></label>}{isGraph && <label>Start node<input aria-label="Start node" type="number" value={start} onChange={e => setStart(e.target.value)}/></label>}<button className="button primary" disabled={!done} onClick={() => { try {
         setTrace(run(frame.model, algorithm, start.trim() ? Number(start) : NaN, value.trim() ? Number(value) : NaN));

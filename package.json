@@ -10,7 +10,11 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && node scripts/check-visuals.mjs",
     "test:watch": "vitest",
-    "setup:3d": "npm install --save-optional three@0.175.0 @react-three/fiber@9.1.2 motion@12.6.2 @types/three@0.175.0 && node scripts/check-visuals.mjs --require"
+    "setup:3d": "npm install --save-optional three@0.175.0 @react-three/fiber@9.1.2 motion@12.6.2 @types/three@0.175.0 && node scripts/check-visuals.mjs --require",
+    "build:3d": "node scripts/check-visuals.mjs --require && npm run build",
+    "test:deployment": "node scripts/site-metadata.test.mjs",
+    "verify:production": "node scripts/verify-production.mjs",
+    "build:vercel": "npm run build:3d && npm run verify:production"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.1.1",
@@ -49,7 +53,7 @@
     "@babel/code-frame": "7.29.7"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": "22.x"
   },
   "optionalDependencies": {
     "@react-three/fiber": "^9.1.2",

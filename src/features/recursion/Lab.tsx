@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { algorithms, catalog, type Algorithm } from './catalog';
 import { buildTrace, defaults, type Inputs, type Frame } from './engine';
 import { callPositions, sceneFrame } from './adapter';
@@ -27,8 +27,6 @@ function Workbench({ algorithm }: {
 }) {
     const [inputs, setInputs] = useState<Inputs>({ ...defaults }), [trace, setTrace] = useState(() => buildTrace(algorithm, defaults)), [speed, setSpeed] = useState(1), [view, setView] = useState<'2d' | '3d'>('2d'), [error, setError] = useState(''), [solution, setSolution] = useState<number | null>(null);
     const { step, playing, setStep, setPlaying } = usePlayback(trace.frames, speed), frame = trace.frames[step], info = catalog[algorithm], positions = useMemo(() => callPositions(trace), [trace]), visual = useMemo(() => sceneFrame(frame, positions), [frame, positions]), last = step === trace.frames.length - 1;
-    useEffect(() => { const pause = () => { if (document.hidden)
-        setPlaying(false); }; document.addEventListener('visibilitychange', pause); return () => document.removeEventListener('visibilitychange', pause); }, [setPlaying]);
     const fields: (keyof Inputs)[] = algorithm === 'lcs' ? ['a', 'b'] : algorithm === 'knapsack' ? ['weights', 'values', 'capacity'] : algorithm === 'coins' ? ['values', 'amount'] : ['subsets', 'permutations'].includes(algorithm) ? ['values'] : ['n'];
     const limits = algorithm === 'factorial' ? 'n: 0–10' : algorithm === 'fibonacci' ? 'n: 0–8' : algorithm === 'queens' ? 'Board size: 1–5' : algorithm === 'stairs' ? 'n: 0–16' : algorithm === 'subsets' ? 'Up to 5 distinct integers' : algorithm === 'permutations' ? 'Up to 4 distinct integers' : algorithm === 'knapsack' ? 'Up to 6 items; capacity 0–16' : algorithm === 'coins' ? 'Up to 6 positive denominations; amount 0–20' : 'Up to 8 characters per string';
     return <div className="lab-workbench">

@@ -36,3 +36,11 @@ it("resets playback when the trace changes and cancels its old timer", () => {
   unmount();
   expect(vi.getTimerCount()).toBe(0);
 });
+it('pauses when the document is hidden and does not resume unexpectedly',()=>{
+ vi.useFakeTimers();const hidden=vi.spyOn(document,'hidden','get').mockReturnValue(false);
+ const frames=generateFrames([3,2,1],'Bubble Sort'),{result}=renderHook(()=>usePlayback(frames,1));
+ act(()=>result.current.setPlaying(true));act(()=>vi.advanceTimersByTime(650));const index=result.current.step;
+ hidden.mockReturnValue(true);act(()=>document.dispatchEvent(new Event('visibilitychange')));
+ expect(result.current.playing).toBe(false);act(()=>vi.advanceTimersByTime(2000));expect(result.current.step).toBe(index);
+ hidden.mockReturnValue(false);act(()=>document.dispatchEvent(new Event('visibilitychange')));expect(result.current.playing).toBe(false);hidden.mockRestore();
+});

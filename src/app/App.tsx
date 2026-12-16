@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
   Link,
   NavLink,
@@ -15,15 +15,13 @@ import {
   useAppearance,
   useVisualPreferences,
 } from "../lib/appearance";
-import Workspace from "../features/algorithms/Workspace";
-import Practice from "../features/practice/Practice";
-import Dashboard, { LearningRoadmap } from "../features/practice/Dashboard";
-import ComparisonStudio from "../features/comparison/Studio";
-import RecursionLab from "../features/recursion/Lab";
-import NetworkLab from "../features/networks/Lab";
-import Lab from "../features/structures/Lab";
-import Home from "../features/home/Home";
-import { Library, Guide } from "./pages";
+import {applyPageMetadata} from "./metadata";
+import { pages } from "./routes";
+import { PageBoundary, PageLoading } from "./PageBoundary";
+const Home=pages.Home.Page, Workspace=pages.Workspace.Page, Practice=pages.Practice.Page,
+Dashboard=pages.Dashboard.Page, LearningRoadmap=pages.Roadmap.Page, ComparisonStudio=pages.Comparison.Page,
+RecursionLab=pages.Recursion.Page, NetworkLab=pages.Networks.Page, Lab=pages.Structures.Page,
+Library=pages.Library.Page, Guide=pages.Guide.Page;
 function Brand() {
   return (
     <Link className="brand" to="/" aria-label="AlgoVision home">
@@ -51,25 +49,22 @@ function HomeRoute() {
 function SiteApp() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const header=useRef<HTMLElement>(null), menu=useRef<HTMLButtonElement>(null);
   const { dark, reduceMotion } = useVisualPreferences();
   const { setTheme, effects, toggleEffects } = useAppearance();
   useEffect(() => {
     setMenuOpen(false);
     document.documentElement.scrollTop = 0;
-    const titles: Record<string, string> = {
-      "/": "See algorithms differently",
-      "/visualizer": "Algorithm playground",
-      "/networks": "Trees and Graphs Lab",
-      "/recursion": "Recursion and DP Lab",
-      "/compare": "Algorithm Comparison Studio",
-      "/practice": "Practice Zone",
-      "/dashboard": "Your progress",
-      "/library": "Algorithm library",
-      "/roadmap": "Your learning path",
-      "/guide": "Interview studio",
-    };
-    document.title = `${titles[location.pathname] ?? "Page not found"} — AlgoVision`;
+    document.getElementById("main-content")?.focus({preventScroll:true});
+    applyPageMetadata(location.pathname);
   }, [location.pathname]);
+  useEffect(()=>{
+    if(!menuOpen)return;
+    const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"){setMenuOpen(false);menu.current?.focus();}};
+    const outside=(e:PointerEvent)=>{if(e.target instanceof Node&&!header.current?.contains(e.target))setMenuOpen(false);};
+    document.addEventListener("keydown",escape);document.addEventListener("pointerdown",outside);
+    return()=>{document.removeEventListener("keydown",escape);document.removeEventListener("pointerdown",outside);};
+  },[menuOpen]);
   return (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "never"}>
       <div className="app-shell">
@@ -83,10 +78,11 @@ function SiteApp() {
         >
           Skip to content
         </a>
-        <header className="site-header">
+        <header className="site-header" ref={header}>
           <div className="header-inner">
             <Brand />
             <nav
+              onClick={e=>{if((e.target as Element).closest("a"))setMenuOpen(false);}}
               id="primary-navigation"
               className={`primary-navigation ${menuOpen ? "is-open" : ""}`}
               aria-label="Main navigation"
@@ -132,6 +128,7 @@ function SiteApp() {
                 Let’s explore <Play size={12} fill="currentColor" />
               </Link>
               <button
+                ref={menu}
                 className="icon-button menu-toggle"
                 aria-label={menuOpen ? "Close navigation" : "Open navigation"}
                 aria-expanded={menuOpen}
@@ -149,13 +146,13 @@ function SiteApp() {
             className={
               location.pathname === "/"
                 ? "route-content"
-                : `route-content studio-page section-width ${location.pathname === "/visualizer" ? "playground-page" : ""}`
+                : `route-content studio-page section-width ${["/visualizer","/structures","/networks","/recursion","/compare"].includes(location.pathname) ? "playground-page" : ""}`
             }
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.32 }}
           >
-            <Routes>
+            <PageBoundary key={location.pathname}><Suspense fallback={<PageLoading/>}><Routes>
               <Route path="/" element={<HomeRoute />} />
               <Route path="/visualizer" element={<Workspace />} />
               <Route path="/compare" element={<ComparisonStudio />} />
@@ -184,7 +181,7 @@ function SiteApp() {
                   </section>
                 }
               />
-            </Routes>
+            </Routes></Suspense></PageBoundary>
           </motion.div>
         </main>
         <footer className="site-footer section-width">

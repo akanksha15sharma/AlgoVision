@@ -6,7 +6,8 @@ import {
   type ReactNode,
 } from "react";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { safeStorage } from "./safeStorage";
+import { persist, createJSONStorage } from "zustand/middleware";
 type Theme = "light" | "dark" | "system";
 export const useAppearance = create<{
   theme: Theme;
@@ -21,7 +22,9 @@ export const useAppearance = create<{
       setTheme: (theme) => set({ theme }),
       toggleEffects: () => set((s) => ({ effects: !s.effects })),
     }),
-    { name: "algovision-appearance" },
+    { name: "algovision-appearance",storage:createJSONStorage(()=>safeStorage),
+      merge:(saved,current)=>{const value=saved as Partial<{theme:Theme;effects:boolean}>|null;return {...current,theme:value&&["system","light","dark"].includes(value.theme??"")?value.theme!:"system",effects:typeof value?.effects==="boolean"?value.effects:true};},
+    },
   ),
 );
 function useMedia(query: string) {

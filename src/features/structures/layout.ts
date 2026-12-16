@@ -8,7 +8,7 @@ export function slotPosition(model: Model, index: number): Point {
     const count=model.kind==="circularQueue"?model.capacity:Math.max(1,model.items.length), radius=Math.max(2,count*0.29), angle=index/count*Math.PI*2-Math.PI/2;
     return [Math.cos(angle)*radius,0.8,Math.sin(angle)*radius];
   }
-  const columns=Math.min(6,Math.max(1,model.items.length+1));
+  const columns=Math.min(6,model.kind==="array"?model.capacity:Math.max(1,model.items.length+1));
   return [(index%6-(columns-1)/2)*1.65,0.8,Math.floor(index/6)*2.1-0.6];
 }
 export function pointerLabel(model: Model, index: number) {
