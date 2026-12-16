@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
   BookOpen,
-  Check,
   CheckCircle2,
   Code2,
   Compass,
@@ -17,7 +16,6 @@ import {
   searchAlgorithms,
 } from "../features/algorithms/engine";
 import { definitions } from "../features/algorithms/catalog";
-import { usePreferences } from "../stores/preferences";
 import { AlgorithmArt } from "../components/illustrations/AlgorithmArt";
 import { Reveal } from "../components/motion/Reveal";
 import { Button } from "../components/ui/button";
@@ -165,113 +163,7 @@ export function Library() {
     </>
   );
 }
-export function Roadmap() {
-  const completed = usePreferences((s) => s.completed);
-  return (
-    <>
-      <div className="page-heading">
-        <Reveal>
-          <div className="eyebrow">YOUR OWN PACE. YOUR OWN PROGRESS.</div>
-          <h1>
-            Small steps.
-            <br />
-            <span>Stronger foundations.</span>
-          </h1>
-          <p>
-            You don’t have to understand everything today. Just the next idea.
-          </p>
-        </Reveal>
-        <span className="page-icon">
-          <Compass size={32} />
-        </span>
-      </div>
-      <Reveal className="path-summary">
-        <div>
-          <span className="category-label">
-            A LITTLE FURTHER THAN YESTERDAY
-          </span>
-          <h2>
-            {completed.length} of {algorithms.length} algorithms explored
-          </h2>
-          <p>
-            {completed.length === 0
-              ? "Your first aha moment is a click away."
-              : completed.length === algorithms.length
-                ? "You’ve explored every idea in this collection. Revisit one and notice something new."
-                : "Look at you, connecting the dots. Keep that curiosity going."}
-          </p>
-          <progress
-            aria-label="Algorithms explored"
-            max={algorithms.length}
-            value={completed.length}
-          />
-          <span className="progress-caption">
-            {Math.round((completed.length / algorithms.length) * 100)}% explored
-            · Saved on this device
-          </span>
-        </div>
-        <AlgorithmArt kind="path" />
-      </Reveal>
-      <div className="path-heading">
-        <h2>The foundations path</h2>
-        <span>START HERE. GO ANYWHERE.</span>
-      </div>
-      <div className="path-list">
-        {algorithms.map((a, i) => (
-          <Reveal key={a} delay={i * 0.04}>
-            <Link
-              className={`path-step interactive-card ${completed.includes(a) ? "completed" : ""}`}
-              to={`/visualizer?algorithm=${encodeURIComponent(a)}`}
-            >
-              <span className="path-step-number">
-                {completed.includes(a) ? (
-                  <Check size={22} />
-                ) : (
-                  String(i + 1).padStart(2, "0")
-                )}
-              </span>
-              <div className="path-step-copy">
-                <span>
-                  {a.includes("Sort")
-                    ? "CREATE A LITTLE ORDER"
-                    : "FIND A LITTLE CLARITY"}
-                </span>
-                <h3>{a}</h3>
-                <p>{notes[a].idea}</p>
-              </div>
-              <span
-                className={`path-status ${completed.includes(a) ? "is-complete" : ""}`}
-              >
-                {completed.includes(a) ? (
-                  <>
-                    <CheckCircle2 size={15} /> Explored
-                  </>
-                ) : (
-                  <>
-                    <Play size={14} /> Explore
-                  </>
-                )}
-              </span>
-            </Link>
-          </Reveal>
-        ))}
-      </div>
-      <div className="path-finish">
-        <Target size={25} />
-        <div>
-          <h3>Understanding is only the beginning.</h3>
-          <p>
-            Turn what you’ve learned into something you can explain with
-            confidence.
-          </p>
-        </div>
-        <Link className="button outline" to="/guide">
-          Visit interview prep
-        </Link>
-      </div>
-    </>
-  );
-}
+export { LearningRoadmap as Roadmap } from "../features/practice/Dashboard";
 export function Guide() {
   return (
     <>

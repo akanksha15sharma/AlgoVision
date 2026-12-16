@@ -16,12 +16,14 @@ import {
   useVisualPreferences,
 } from "../lib/appearance";
 import Workspace from "../features/algorithms/Workspace";
+import Practice from "../features/practice/Practice";
+import Dashboard, { LearningRoadmap } from "../features/practice/Dashboard";
 import ComparisonStudio from "../features/comparison/Studio";
 import RecursionLab from "../features/recursion/Lab";
 import NetworkLab from "../features/networks/Lab";
 import Lab from "../features/structures/Lab";
 import Home from "../features/home/Home";
-import { Library, Roadmap, Guide } from "./pages";
+import { Library, Guide } from "./pages";
 function Brand() {
   return (
     <Link className="brand" to="/" aria-label="AlgoVision home">
@@ -60,6 +62,8 @@ function SiteApp() {
       "/networks": "Trees and Graphs Lab",
       "/recursion": "Recursion and DP Lab",
       "/compare": "Algorithm Comparison Studio",
+      "/practice": "Practice Zone",
+      "/dashboard": "Your progress",
       "/library": "Algorithm library",
       "/roadmap": "Your learning path",
       "/guide": "Interview studio",
@@ -91,6 +95,8 @@ function SiteApp() {
                 Overview
               </NavLink>
               <NavLink to="/visualizer">Playground</NavLink>
+              <NavLink to="/practice">Practice</NavLink>
+              <NavLink to="/dashboard">Progress</NavLink>
               <NavLink to="/compare">Compare</NavLink>
               <NavLink to="/recursion">Recursion & DP</NavLink>
               <NavLink to="/networks">Trees & Graphs</NavLink>
@@ -157,7 +163,9 @@ function SiteApp() {
               <Route path="/networks" element={<NetworkLab />} />
               <Route path="/structures" element={<Lab />} />
               <Route path="/library" element={<Library />} />
-              <Route path="/roadmap" element={<Roadmap />} />
+              <Route path="/roadmap" element={<LearningRoadmap />} />
+              <Route path="/practice" element={<Practice />} />
+              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/guide" element={<Guide />} />
               <Route
                 path="*"
