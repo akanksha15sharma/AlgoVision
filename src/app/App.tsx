@@ -16,6 +16,7 @@ import {
   useVisualPreferences,
 } from "../lib/appearance";
 import Workspace from "../features/algorithms/Workspace";
+import ComparisonStudio from "../features/comparison/Studio";
 import RecursionLab from "../features/recursion/Lab";
 import NetworkLab from "../features/networks/Lab";
 import Lab from "../features/structures/Lab";
@@ -58,6 +59,7 @@ function SiteApp() {
       "/visualizer": "Algorithm playground",
       "/networks": "Trees and Graphs Lab",
       "/recursion": "Recursion and DP Lab",
+      "/compare": "Algorithm Comparison Studio",
       "/library": "Algorithm library",
       "/roadmap": "Your learning path",
       "/guide": "Interview studio",
@@ -89,6 +91,7 @@ function SiteApp() {
                 Overview
               </NavLink>
               <NavLink to="/visualizer">Playground</NavLink>
+              <NavLink to="/compare">Compare</NavLink>
               <NavLink to="/recursion">Recursion & DP</NavLink>
               <NavLink to="/networks">Trees & Graphs</NavLink>
               <NavLink to="/structures">Structures</NavLink>
@@ -149,6 +152,7 @@ function SiteApp() {
             <Routes>
               <Route path="/" element={<HomeRoute />} />
               <Route path="/visualizer" element={<Workspace />} />
+              <Route path="/compare" element={<ComparisonStudio />} />
               <Route path="/recursion" element={<RecursionLab />} />
               <Route path="/networks" element={<NetworkLab />} />
               <Route path="/structures" element={<Lab />} />
