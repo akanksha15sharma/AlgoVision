@@ -18,9 +18,9 @@ function Node({node,dark,reduceMotion,duration}:{node:VisualNode;dark:boolean;re
     {node.active&&<group position={[0,-0.34,0]}><SoftHalo color={color}/></group>}
   </group>;
 }
-function Pointer({from,to,reverse,wrap}:{from:number;to:number;reverse:boolean;wrap:boolean}) {
+function Pointer({from,to,reverse,wrap,active,directed=true}:{from:number;to:number;reverse:boolean;wrap:boolean;active?:boolean;directed?:boolean}) {
   const {scene}=useThree(), cone=useRef<THREE.Mesh>(null);
-  const line=useMemo(()=>new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:reverse?"#e0a272":"#7bb8ca",transparent:true,opacity:0.9})),[reverse]);
+  const line=useMemo(()=>new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:active?"#ffca7c":reverse?"#e0a272":"#7bb8ca",transparent:true,opacity:0.9})),[reverse,active]);
   useEffect(()=>()=>{line.geometry.dispose();line.material.dispose();},[line]);
   useFrame(()=>{
     const a=scene.getObjectByName(`lab-node-${from}`),b=scene.getObjectByName(`lab-node-${to}`);if(!a||!b||!cone.current)return;
@@ -32,7 +32,7 @@ function Pointer({from,to,reverse,wrap}:{from:number;to:number;reverse:boolean;w
     else {const mid=start.clone().lerp(end,.5);mid.y+=wrap?0.9:0.12;mid.z+=reverse?-.17:.17;curve=new THREE.CatmullRomCurve3([start,mid,end]);}
     line.geometry.setFromPoints(curve.getPoints(20));cone.current.position.copy(curve.getPoint(1));cone.current.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),curve.getTangent(1).normalize());
   });
-  return <group name={`${reverse?"prev":"next"}-${from}-${to}`}><primitive object={line}/><mesh ref={cone}><coneGeometry args={[.085,.22,8]}/><meshBasicMaterial color={reverse?"#e0a272":"#7bb8ca"}/></mesh></group>;
+  return <group name={`${reverse?"prev":"next"}-${from}-${to}`}><primitive object={line}/><mesh ref={cone} visible={directed}><coneGeometry args={[.085,.22,8]}/><meshBasicMaterial color={active?"#ffca7c":reverse?"#e0a272":"#7bb8ca"}/></mesh></group>;
 }
 export function StructureSculpture(props:LabSceneProps) {
   const {nodes,edges,slots}=layout(props.frame);

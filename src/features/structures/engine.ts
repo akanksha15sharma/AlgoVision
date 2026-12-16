@@ -4,7 +4,7 @@ export type Structure = typeof structureIds[number];
 export type Operation = "insert" | "delete" | "update" | "access" | "search" | "traverse" | "push" | "pop" | "peek" | "enqueue" | "dequeue" | "pushFront" | "pushBack" | "popFront" | "popBack" | "peekFront" | "peekBack";
 export type Item = { id: number; value: number };
 export type Model = { kind: Structure; items: Item[]; capacity: number; front: number; nextId: number };
-export type LabFrame = { model: Model; active: number[]; floating?: Item; detached?: number; slots?: Record<number, number>; line: number; message: string; reads: number; writes: number; links: number; status: "working" | "done" | "error"; result?: number };
+export type LabFrame = { visual?: ReturnType<typeof import("./layout").layout>; model: Model; active: number[]; floating?: Item; detached?: number; slots?: Record<number, number>; line: number; message: string; reads: number; writes: number; links: number; status: "working" | "done" | "error"; result?: number };
 export type Spec = { id: Operation; label: string; value?: boolean; index?: boolean; time: string; space: string; code: string[]; note: string };
 export const structures: Record<Structure, { name: string; subtitle: string; invariant: string; accent: string }> = {
   array: { name: "Array", subtitle: "Contiguous slots. Direct access.", invariant: "Indices are zero-based. Insertion and deletion shift later elements. Capacity is fixed for this lab.", accent: "01" },

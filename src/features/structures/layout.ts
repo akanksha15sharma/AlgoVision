@@ -1,7 +1,7 @@
 import { isLinked, type LabFrame, type Model } from "./engine";
 export type Point = [number, number, number];
 export type VisualNode = { id: number; value: number; position: Point; slot: number; label: string; active: boolean; floating?: boolean };
-export type Edge = { from: number; to: number; reverse: boolean; wrap: boolean };
+export type Edge = { from: number; to: number; reverse: boolean; wrap: boolean; label?: string; directed?: boolean; active?: boolean };
 export function slotPosition(model: Model, index: number): Point {
   if(model.kind==="stack") return [0,0.65+index*0.85,0];
   if(model.kind==="circularQueue" || model.kind==="circular") {
@@ -18,6 +18,7 @@ export function pointerLabel(model: Model, index: number) {
   return [index===0?(model.kind.includes("Queue")||model.kind==="queue"||model.kind==="deque"?"front":"head"):"",index===n-1?(model.kind.includes("Queue")||model.kind==="queue"||model.kind==="deque"?"rear":"tail"):""].filter(Boolean).join(" · ");
 }
 export function layout(frame: LabFrame): { nodes: VisualNode[]; edges: Edge[]; slots: {slot:number;position:Point}[] } {
+  if(frame.visual)return frame.visual;
   const { model }=frame;
   const nodes:VisualNode[]=model.items.filter(item=>item.id!==frame.detached).map(item=>{
     const i=model.items.findIndex(x=>x.id===item.id), slot=model.kind==="circularQueue"?(model.front+i)%model.capacity:frame.slots?.[item.id]??i;

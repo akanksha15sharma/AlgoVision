@@ -16,6 +16,7 @@ import {
   useVisualPreferences,
 } from "../lib/appearance";
 import Workspace from "../features/algorithms/Workspace";
+import NetworkLab from "../features/networks/Lab";
 import Lab from "../features/structures/Lab";
 import Home from "../features/home/Home";
 import { Library, Roadmap, Guide } from "./pages";
@@ -54,6 +55,7 @@ function SiteApp() {
     const titles: Record<string, string> = {
       "/": "See algorithms differently",
       "/visualizer": "Algorithm playground",
+      "/networks": "Trees and Graphs Lab",
       "/library": "Algorithm library",
       "/roadmap": "Your learning path",
       "/guide": "Interview studio",
@@ -85,6 +87,7 @@ function SiteApp() {
                 Overview
               </NavLink>
               <NavLink to="/visualizer">Playground</NavLink>
+              <NavLink to="/networks">Trees & Graphs</NavLink>
               <NavLink to="/structures">Structures</NavLink>
               <NavLink to="/library">Library</NavLink>
               <NavLink to="/roadmap">Learning path</NavLink>
@@ -143,6 +146,7 @@ function SiteApp() {
             <Routes>
               <Route path="/" element={<HomeRoute />} />
               <Route path="/visualizer" element={<Workspace />} />
+              <Route path="/networks" element={<NetworkLab />} />
               <Route path="/structures" element={<Lab />} />
               <Route path="/library" element={<Library />} />
               <Route path="/roadmap" element={<Roadmap />} />

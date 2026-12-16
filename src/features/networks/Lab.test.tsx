@@ -1,0 +1,12 @@
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
+import { AppearanceProvider } from '../../lib/appearance';
+import Lab from './Lab';
+afterEach(cleanup);
+function mount() { return render(<AppearanceProvider><Lab /></AppearanceProvider>); }
+function finish() { const seek = screen.getByLabelText('Network execution step'); fireEvent.change(seek, { target: { value: seek.getAttribute('max') } }); }
+describe('network lab interactions', () => {
+    it('plays BST insertion, synchronizes code and switches views without losing progress', () => { mount(); fireEvent.change(screen.getByLabelText('Network algorithm'), { target: { value: 'insert' } }); fireEvent.click(screen.getByText('Prepare walkthrough')); expect(screen.getByText('Prepare walkthrough')).toBeDisabled(); fireEvent.click(screen.getByText('Next')); expect(document.querySelector('[aria-current="step"]')).toBeTruthy(); fireEvent.click(screen.getByText('Show 3D')); expect(screen.getByLabelText('Lab camera rotation')).toBeInTheDocument(); finish(); expect(screen.getByRole('status')).toHaveTextContent('Attach 25'); fireEvent.click(screen.getByText('Show 2D')); expect(screen.getByRole('status')).toHaveTextContent('Attach 25'); });
+    it('accepts sparse binary input and traverses', () => { mount(); fireEvent.click(screen.getByText('Binary tree')); fireEvent.change(screen.getByLabelText('Network nodes'), { target: { value: '1,null,2,3' } }); fireEvent.click(screen.getByText('Apply custom network')); fireEvent.click(screen.getByText('Prepare walkthrough')); finish(); expect(screen.getByText('1 → 3 → 2')).toBeInTheDocument(); });
+    it('validates graph data then computes distances', () => { mount(); fireEvent.click(screen.getByText('Weighted graph')); fireEvent.change(screen.getByLabelText('Network edges'), { target: { value: '0 1 -2' } }); fireEvent.click(screen.getByText('Apply custom network')); expect(screen.getByRole('alert')).toBeInTheDocument(); fireEvent.change(screen.getByLabelText('Network edges'), { target: { value: '0 1 2;1 2 3' } }); fireEvent.click(screen.getByText('Apply custom network')); fireEvent.change(screen.getByLabelText('Network algorithm'), { target: { value: 'dijkstra' } }); fireEvent.click(screen.getByText('Prepare walkthrough')); finish(); expect(screen.getByRole('status')).toHaveTextContent('Unreachable'); expect(screen.getAllByText('∞')).toHaveLength(2); });
+});
