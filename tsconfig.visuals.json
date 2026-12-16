@@ -2,14 +2,29 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"],
-      "@scene-renderer": ["./src/features/visuals/enhanced/AlgorithmScene.tsx"],
-      "@motion-runtime": ["./src/features/visuals/enhanced/motion.ts"],
+      "@/*": [
+        "./src/*"
+      ],
+      "@scene-renderer": [
+        "./src/features/visuals/enhanced/AlgorithmScene.tsx"
+      ],
+      "@motion-runtime": [
+        "./src/features/visuals/enhanced/motion.ts"
+      ],
       "@playground-renderer": [
         "./src/features/visuals/enhanced/PlaygroundScene.tsx"
+      ],
+      "@structure-renderer": [
+        "./src/features/visuals/enhanced/StructureScene.tsx"
       ]
     }
   },
-  "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/test"
+  ]
 }

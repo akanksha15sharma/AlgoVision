@@ -25,6 +25,9 @@ export function visualAliases() {
     "@playground-renderer": path(
       `../src/features/visuals/${features.three ? "enhanced/PlaygroundScene" : "fallback/PlaygroundRenderer"}.tsx`,
     ),
+    "@structure-renderer": path(
+      features.three ? "../src/features/visuals/enhanced/StructureScene.tsx" : "../src/features/structures/Diagram.tsx",
+    ),
     "@motion-runtime": path(
       `../src/features/visuals/${features.motion ? "enhanced/motion.ts" : "fallback/motion.tsx"}`,
     ),

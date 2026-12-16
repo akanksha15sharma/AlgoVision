@@ -17,6 +17,7 @@ export default defineConfig({
             ).pathname,
           }
         : {}),
+      "@structure-renderer": new URL("./src/features/structures/Diagram.tsx", import.meta.url).pathname,
       "@playground-renderer": new URL(
         "./src/features/visuals/fallback/PlaygroundRenderer.tsx",
         import.meta.url,

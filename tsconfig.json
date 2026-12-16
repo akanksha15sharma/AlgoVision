@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "Bundler",
@@ -12,15 +16,27 @@
     "jsx": "react-jsx",
     "strict": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@motion-runtime": ["./src/features/visuals/fallback/motion.tsx"],
-      "@scene-renderer": ["./src/features/visuals/fallback/AlgorithmScene.tsx"],
+      "@/*": [
+        "./src/*"
+      ],
+      "@motion-runtime": [
+        "./src/features/visuals/fallback/motion.tsx"
+      ],
+      "@scene-renderer": [
+        "./src/features/visuals/fallback/AlgorithmScene.tsx"
+      ],
       "@playground-renderer": [
         "./src/features/visuals/fallback/PlaygroundScene.tsx"
+      ],
+      "@structure-renderer": [
+        "./src/features/structures/Diagram.tsx"
       ]
     }
   },
-  "include": ["src", "vite.config.ts"],
+  "include": [
+    "src",
+    "vite.config.ts"
+  ],
   "exclude": [
     "src/**/*.test.ts",
     "src/**/*.test.tsx",

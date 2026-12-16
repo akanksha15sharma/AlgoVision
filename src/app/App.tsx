@@ -16,6 +16,7 @@ import {
   useVisualPreferences,
 } from "../lib/appearance";
 import Workspace from "../features/algorithms/Workspace";
+import Lab from "../features/structures/Lab";
 import Home from "../features/home/Home";
 import { Library, Roadmap, Guide } from "./pages";
 function Brand() {
@@ -84,6 +85,7 @@ function SiteApp() {
                 Overview
               </NavLink>
               <NavLink to="/visualizer">Playground</NavLink>
+              <NavLink to="/structures">Structures</NavLink>
               <NavLink to="/library">Library</NavLink>
               <NavLink to="/roadmap">Learning path</NavLink>
               <NavLink to="/guide">Interview prep</NavLink>
@@ -141,6 +143,7 @@ function SiteApp() {
             <Routes>
               <Route path="/" element={<HomeRoute />} />
               <Route path="/visualizer" element={<Workspace />} />
+              <Route path="/structures" element={<Lab />} />
               <Route path="/library" element={<Library />} />
               <Route path="/roadmap" element={<Roadmap />} />
               <Route path="/guide" element={<Guide />} />

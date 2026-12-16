@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState, type SetStateAction } from "react";
-import type { Frame } from "./engine";
 
 /** Playback owns time; the algorithm engine remains deterministic and synchronous. */
-export function usePlayback(frames: Frame[], speed: number) {
+export function usePlayback<T>(frames: T[], speed: number) {
   const [state, setState] = useState({
     trace: frames,
     index: 0,
