@@ -1,0 +1,20 @@
+export const algorithms = ['factorial', 'fibonacci', 'subsets', 'permutations', 'queens', 'stairs', 'knapsack', 'coins', 'lcs'] as const;
+export type Algorithm = typeof algorithms[number];
+export const catalog: Record<Algorithm, {
+    name: string;
+    group: string;
+    description: string;
+    time: string;
+    space: string;
+    code: string[];
+}> = {
+    factorial: { name: 'Factorial', group: 'Recursion', description: 'Follow a chain of calls, then multiply as the stack unwinds. 0! = 1.', time: 'O(n)', space: 'O(n) call stack', code: ['factorial(n): push call', 'if n <= 1: return 1', 'child = factorial(n - 1)', 'return n * child; pop call'] },
+    fibonacci: { name: 'Fibonacci', group: 'Recursion', description: 'Explore the recursive call tree and see repeated subproblems. F(0) = 0, F(1) = 1.', time: 'O(2ⁿ) upper bound', space: 'O(n) call stack', code: ['fib(n): push call', 'if n <= 1: return n', 'left = fib(n - 1)', 'right = fib(n - 2)', 'return left + right; pop call'] },
+    subsets: { name: 'Subsets', group: 'Backtracking', description: 'Choose or skip each distinct value. The empty subset is a valid solution.', time: 'O(n · 2ⁿ), including output', space: 'O(n) auxiliary; O(n · 2ⁿ) output', code: ['search(index, path): push call', 'if index == n: save a copy of path; return', 'include values[index]', 'search(index + 1, path)', 'undo choice; exclude values[index]', 'search(index + 1, path); pop call'] },
+    permutations: { name: 'Permutations', group: 'Backtracking', description: 'Choose an unused value, explore, then undo the choice. Inputs must be distinct.', time: 'O(n · n!), including output', space: 'O(n) auxiliary; O(n · n!) output', code: ['search(path): push call', 'if path.length == n: save copy; return', 'for each unused value: choose it', 'search(path)', 'undo choice; try next value', 'pop call'] },
+    queens: { name: 'N-Queens', group: 'Backtracking', description: 'Place one queen per row. Reject shared columns and diagonals, then backtrack.', time: 'O(n² · n!) upper bound for this row-scanning implementation', space: 'O(n) auxiliary; O(n · solutions) output', code: ['search(row): push call', 'if row == n: save board; return', 'try column; check all earlier queens', 'if safe: place queen', 'search(row + 1)', 'remove queen and continue; pop call'] },
+    stairs: { name: 'Climbing stairs', group: 'Dynamic programming', description: 'Count ways to reach step n using moves of size 1 or 2. There is one way to climb zero steps.', time: 'O(n)', space: 'O(n) table', code: ['dp[0] = 1', 'for step = 1..n', 'dp[step] = dp[step - 1]', 'if step >= 2: add dp[step - 2]', 'return dp[n]'] },
+    knapsack: { name: '0/1 knapsack', group: 'Dynamic programming', description: 'Maximize value within capacity. Each item can be selected at most once.', time: 'O(items · capacity)', space: 'O(items · capacity)', code: ['dp[0][w] = 0; dp[i][0] = 0', 'for each item i and capacity w', 'skip = dp[i - 1][w]', 'take = value[i] + dp[i - 1][w - weight[i]] if it fits', 'dp[i][w] = max(skip, take)', 'trace chosen items backward; return optimum'] },
+    coins: { name: 'Coin change', group: 'Dynamic programming', description: 'Find the minimum coins needed for an amount, with unlimited reuse of each denomination.', time: 'O(amount · denominations)', space: 'O(amount)', code: ['dp[0] = 0; other cells = infinity', 'for amount = 1..target', 'for each coin <= amount', 'candidate = dp[amount - coin] + 1', 'dp[amount] = min(dp[amount], candidate)', 'trace selected coins; return -1 if unreachable'] },
+    lcs: { name: 'Longest common subsequence', group: 'Dynamic programming', description: 'Find a longest sequence that appears in both strings, without requiring adjacent characters.', time: 'O(m · n)', space: 'O(m · n)', code: ['dp[0][j] = 0; dp[i][0] = 0', 'for i = 1..m, j = 1..n', 'if a[i - 1] == b[j - 1]: dp[i][j] = 1 + dp[i - 1][j - 1]', 'else: dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])', 'trace backward to reconstruct a subsequence', 'return dp[m][n] and subsequence'] },
+};

@@ -1,6 +1,6 @@
 import { isLinked, type LabFrame, type Model } from "./engine";
 export type Point = [number, number, number];
-export type VisualNode = { id: number; value: number; position: Point; slot: number; label: string; active: boolean; floating?: boolean };
+export type VisualNode = { id: number; value: number; position: Point; slot: number; label: string; active: boolean; tone?: "dependency"; floating?: boolean };
 export type Edge = { from: number; to: number; reverse: boolean; wrap: boolean; label?: string; directed?: boolean; active?: boolean };
 export function slotPosition(model: Model, index: number): Point {
   if(model.kind==="stack") return [0,0.65+index*0.85,0];

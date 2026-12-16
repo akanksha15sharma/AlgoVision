@@ -11,7 +11,7 @@ function Node({node,dark,reduceMotion,duration}:{node:VisualNode;dark:boolean;re
   const ref=useRef<THREE.Group>(null), invalidate=useThree(s=>s.invalidate), target=new THREE.Vector3(...node.position), initial=useRef(node.position);
   useEffect(()=>{invalidate();},[node.position.join(),node.active,invalidate]);
   useFrame((_,delta)=>{if(!ref.current)return;const alpha=reduceMotion?1:1-Math.exp(-9*Math.min(delta,0.05)/Math.max(0.3,duration*2));ref.current.position.lerp(target,alpha);if(ref.current.position.distanceTo(target)>.001)invalidate();else ref.current.position.copy(target);},-1);
-  const color=node.active?"#ffc783":node.floating?"#7be4cf":"#a29cf3";
+  const color=node.tone==="dependency"?"#b6a3f5":node.active?"#ffc783":node.floating?"#7be4cf":"#a29cf3";
   return <group ref={ref} name={`lab-node-${node.id}`} position={initial.current}>
     <mesh castShadow receiveShadow><boxGeometry args={[0.95,0.58,0.78]}/><meshPhysicalMaterial color={color} metalness={0.2} roughness={0.23} clearcoat={0.8} emissive={color} emissiveIntensity={node.active?0.5:0.035}/></mesh>
     <ValueLabel value={node.value} dark={dark} position={[0,0.66,0]}/>
